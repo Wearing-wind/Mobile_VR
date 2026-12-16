@@ -78,7 +78,7 @@ function tune(c){
 function callPhone(id){
   const c = peer.call(id, stream, {sdpTransform: preferH264}); calls.push(c);
   setTimeout(() => tune(c), 1500); setTimeout(() => tune(c), 5000);
-  st('Casting to your phone 🎮');
+  st('Casting to your phone');
   c.on('close', () => st('Phone disconnected. It can reconnect with the same code'));
 }
 $('#go').onclick = async () => {
