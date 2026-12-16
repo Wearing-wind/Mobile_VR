@@ -30,6 +30,12 @@ From this folder, start a simple static server:
 python -m http.server 8000
 ```
 
+If `python` is not available on your machine (some systems only provide `python3`), use:
+
+```bash
+python3 -m http.server 8000
+```
+
 Then open <http://localhost:8000/> and click **Start**. Allow camera access when prompted. `localhost` is treated as a secure origin, so it works over plain HTTP.
 
 ### On a phone
@@ -116,6 +122,7 @@ If it fails to connect, check that both devices are on the same Wi-Fi and that t
 
 ## Troubleshooting
 
+- **`python` not found:** use `python3 -m http.server 8000`, or select/install a Python version in your version manager (ServBay, pyenv, Homebrew, etc.).
 - **Camera blocked:** use HTTPS (or `localhost`) and allow camera access in the browser settings.
 - **Hands not detected:** use the rear camera, add light, keep your hand in view, and check **Menu → Show hands**. **Game mode** intentionally pauses hand tracking for lower lag.
 - **No sound:** tap **Sound on**, then tap **Touch** and use the unmute control inside the video. Check the phone's volume and silent switch.
