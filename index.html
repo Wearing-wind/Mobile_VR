@@ -207,10 +207,45 @@ button .ic{margin-right:3px}
         <svg class="ic" aria-hidden="true"><use href="#i-game"></use></svg> Cast
       </a>
     </div>
+    <div id="installBtn" style="margin-top:12px;display:none;justify-content:center">
+      <button id="installBtnEl" class="btn" style="font-size:14px;padding:8px 16px;background:var(--acc);color:#001018;border:none;border-radius:8px;font-weight:600;cursor:pointer">
+        Install Mobile VR
+      </button>
+    </div>
     <button id="go">Start</button>
     <div id="st"></div>
   </div>
 </div>
+
+<script>
+if ('beforeinstallprompt' in window) {
+  let deferredPrompt = null;
+  const installBtn = $('#installBtnEl');
+  const installBtnContainer = $('#installBtn');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtnContainer.style.display = 'flex';
+  });
+  installBtn.onclick = () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then((choiceResult) => {
+        installBtnContainer.style.display = 'none';
+        deferredPrompt = null;
+      });
+    }
+  };
+  // Hide install button if already in standalone mode
+  if (window.matchMedia('(display-mode: standalone)').matches) {
+    installBtnContainer.style.display = 'none';
+  }
+  // Re-check when display mode changes
+  window.matchMedia('(display-mode: standalone)').addListener((m) => {
+    if (m.matches) installBtnContainer.style.display = 'none';
+  });
+}
+</script>
 
 <script type="module">
 import * as THREE from 'three';
