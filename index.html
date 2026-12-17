@@ -512,6 +512,9 @@ function loadYT(id){
   const origin = window.location.origin && window.location.origin !== 'null' ? '&origin=' + encodeURIComponent(window.location.origin) : '';
   f.onload = () => ytPost({event: 'listening', id: 1, channel: 'widget'});
   f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&mute=1${origin}`;
+  // Start muted; unmute on first user interaction (tap or click)
+  let ytUnmuted = false;
+  f.addEventListener('click', () => { if (!ytUnmuted) { ytUnmuted = true; muted = false; syncBtns(); } });
   syncBtns();
   ytWatch = setTimeout(() => { if (!ytReady) ytError('Video did not load. Check your connection, or open it on YouTube.'); }, 12000);
 }
