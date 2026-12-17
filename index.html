@@ -321,9 +321,9 @@ const info = makePanel(`
   <p><b>Both hands pinching</b>, pull apart to resize</p>
   <p><b>Open palm, hold still</b> for the menu</p>`, 400, 'info');
 const web = makePanel(`
-  <div class="wbar"><button data-act="wBack">Back</button><button data-act="wReload">Reload</button>
+  <div class="wbar"><button data-act="wBack">Back</button><button data-act="wForward">Forward</button><button data-act="wReload">Reload</button><button data-act="wHome">Home</button>
     <a class="btn wOpen" target="_blank" rel="noopener">Open in browser</a><button data-act="flat" data-p="web">${ico('i-touch')} Touch</button><button data-act="wClose">Close</button></div>
-  <div class="wbox"><iframe class="wf" referrerpolicy="no-referrer"></iframe><div class="wtip">Blank page? That site blocks being opened inside other apps. Tap "Open in browser".</div></div>
+  <div class="wbox"><iframe class="wf" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe><div class="wtip">Loading…</div></div>
   <div class="wlinks">${[['Wikipedia','https://en.m.wikipedia.org/wiki/Virtual_reality'],['Maps','https://maps.google.com/maps?q=Coimbatore&output=embed'],['OpenStreetMap','https://www.openstreetmap.org/export/embed.html?bbox=76.90,10.98,77.02,11.06&layer=mapnik'],['Hacker News','https://news.ycombinator.com/'],['Example','https://example.com/']]
     .map(([n, u]) => `<button data-act="wGo" data-u="${u}">${n}</button>`).join('')}</div>`, 720, 'webp', 1300);
 web.element.hidden = true;
@@ -763,7 +763,9 @@ const acts = {
   wGo: e => { openWeb(e.dataset.u); },
   wOpenUrl: () => { const v = $('#wurl').value.trim(); if (!v) return toast('Type a website or a search'); openWeb(v); toggleMenu(false); },
   wBack: () => { if (webHist.length > 1){ webHist.pop(); openWeb(webHist[webHist.length - 1], false); } else toast('Nothing to go back to'); },
+  wForward: () => { if (webHist.length > 1 && webHist[webHist.length - 2]){ const u = webHist.pop(); openWeb(webHist[webHist.length - 1], false); webHist.push(u); } else toast('Nothing to go forward'); },
   wReload: () => { const f = q(web, '.wf'); if (f.src) f.src = f.src; },
+  wHome: () => { openWeb('https://waibhavmehta.dpdns.org/'); },
   wClose: () => { web.element.hidden = true; },
   ytHere: () => front(vid), webHere: () => { if (!webHist.length) openWeb('https://en.m.wikipedia.org/wiki/Main_Page'); front(web); },
   spotify: () => { spInit(); front(sp); toast('First time: press Touch, then tap Spotify\'s play button with your finger'); },
