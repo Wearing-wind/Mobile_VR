@@ -908,7 +908,47 @@ function track(now){
   if (detectCount % detectEvery !== 0){ detectCount++; return; }
   detectCount++;
   lastT = cam.currentTime;
-  try { res = hl.detectForVideo(cam, now); } catch {}
+  
+  // Low-light: measure average frame brightness
+  const brightness = cam.videoWidth > 0 && cam.videoHeight > 0 ? 
+    (() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = cam.videoWidth;
+      canvas.height = cam.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(cam, 0, 0, cam.videoWidth, cam.videoHeight);
+      const imgData = ctx.getImageData(0, 0, cam.videoWidth, cam.videoHeight).data;
+      let sum = 0;
+      for (let i = 0; i < imgData.length; i += 4) {
+        const r = imgData[i];
+        const g = imgData[i+1];
+        const b = imgData[i+2];
+        sum += 0.299 * r + 0.587 * g + 0.114 * b;
+      }
+      return sum / (imgData.length / 4 / 255);
+    })() : 1;
+  
+  const inLowLight = brightness < HAND_LIGHT_THRESHOLD;
+  
+  // Show low light HUD if needed
+  if (inLowLight && !window.lowLightWarnShown) {
+    q('#chip').textContent = 'Low light, move to a brighter area';
+    q('#chip i').style.background = '#ff5d6c';
+    window.lowLightWarnShown = true;
+  }
+  
+  // Adjust hand detection confidence based on light conditions
+  const effectiveScore = inLowLight ? HAND_LOWLIGHT_CONF : HAND_SCORE_MIN;
+  
+  try { 
+    res = hl.detectForVideo(cam, now); 
+    // Restore defaults when light returns
+    if (inLowLight && window.lowLightWarnShown && brightness >= HAND_LIGHT_THRESHOLD) {
+      q('#chip').textContent = 'Starting…';
+      q('#chip i').style.background = '#3dff9a';
+      window.lowLightWarnShown = false;
+    }
+  } catch {}
 }
 
 const cur = {x: 0, y: 0, on: false};
@@ -958,6 +998,8 @@ let swapLR = false; const handCfg = {pointer: 'R'}; let sides = '';
 /* track only the user's own hands: max one L + one R, score/size gated, wrist-matched across frames */
 const handTrack = {L: null, R: null}; // {x,y,miss} in normalized frame coords
 const HAND_SCORE_MIN = 0.7, HAND_MIN_SIZE = 0.04, HAND_JUMP = 0.25, HAND_MISS_MAX = 6;
+const HAND_LOWLIGHT_CONF = 0.5;  // reduced confidence in low light
+const HAND_LIGHT_THRESHOLD = 0.2;  // average frame brightness threshold (0-1)
 let trackedHands = [];
 function handBox(lm){
   let minX = 1, minY = 1, maxX = 0, maxY = 0;
@@ -974,7 +1016,7 @@ function filterHands(){
     const score = info && typeof info.score === 'number' ? info.score : 0;
     const n = info && info.categoryName;
     const side = n ? (((n === 'Left') !== swapLR) ? 'L' : 'R') : '?';
-    if (score < HAND_SCORE_MIN || side === '?') continue;
+    if (score < effectiveScore || side === '?') continue;
     const box = handBox(lm);
     if (box.w < HAND_MIN_SIZE || box.h < HAND_MIN_SIZE) continue; // usually a far/background hand
     raw.push({lm, side, score, wrist: {x: lm[0].x, y: lm[0].y}});
