@@ -775,9 +775,12 @@ const acts = {
   kb: () => front(kb, -.12), wxHere: () => { front(wx); $('#bWx').textContent = 'Hide weather'; },
   worldT: () => setWorld(world === 'room' ? 'space' : 'room'),
   ext: e => { const w = window.open(e.dataset.u, '_blank'); if (!w) toast('Tap that icon with your finger to open it (it leaves Mobile VR)'); },
-  key: e => { kText += e.dataset.k; kShow(); }, bksp: () => { kText = kText.slice(0, -1); kShow(); },
-  kClear: () => { kText = ''; kShow(); }, kClose: () => { kb.element.hidden = true; },
-  kGo: () => { if (!kText.trim()) return toast('Type something first'); openWeb(kText.trim()); front(web); },
+  let urlFieldFocused = false;
+function setUrlFocus(f){ urlFieldFocused = f; const i = $('#wurl'); if (f){ i.focus(); i.style.outline = '2px solid var(--acc)'; } else { i.blur(); i.style.outline = ''; } }
+acts.key = e => { const i = $('#wurl'); if (urlFieldFocused){ i.value += e.dataset.k; i.style.outline = '2px solid var(--acc)'; kShow(); } else { kText += e.dataset.k; kShow(); } };
+acts.bksp = () => { const i = $('#wurl'); if (urlFieldFocused){ i.value = i.value.slice(0, -1); } else { kText = kText.slice(0, -1); kShow(); } };
+acts.kClear = () => { const i = $('#wurl'); if (urlFieldFocused){ i.value = ''; } else { kText = ''; kShow(); } };
+acts.kGo = () => { const i = $('#wurl'); if (urlFieldFocused){ if (!i.value.trim()) return toast('Type a website or search'); openWeb(i.value.trim()); toggleMenu(false); urlFieldFocused = false; setUrlFocus(false); } else { if (!kText.trim()) return toast('Type something first'); openWeb(kText.trim()); front(web); } };
   kYT: () => { const id = parseId(kText); if (!id) return toast('Type or paste a YouTube link first'); loadYT(id); front(vid); toast('Tap the video once for sound'); },
   ringClose: () => hideRing(),
   psHere: () => { front(ps); if (!castV.srcObject) toast('Open the cast page on your computer, then Menu → Desktop cast'); },
