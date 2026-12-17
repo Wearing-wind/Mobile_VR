@@ -174,8 +174,8 @@ button .ic{margin-right:3px}
     <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">Add 3D object</button><button data-act="stHere">Stocks</button></div>
     <h3>World</h3>
     <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="space" id="bSpace">Space</button></div>
-    <h3>PS5 cast</h3>
-    <div class="row"><input id="castCode" placeholder="4-digit code from Mac" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
+    <h3>Desktop cast</h3>
+    <div class="row"><input id="castCode" placeholder="4-digit code from computer" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
     <h3>Browser</h3>
     <div class="row"><input id="wurl" placeholder="Website or search" inputmode="url" autocomplete="off" autocapitalize="off"><button data-act="wOpenUrl">Open</button></div>
     <h3>Screens</h3>
@@ -196,9 +196,9 @@ button .ic{margin-right:3px}
 <div id="start">
   <div class="card">
     <h1>Mobile <span>VR</span></h1>
-    <p>Your iPhone as a mini mixed-reality headset. Camera passthrough, hand tracking, floating screens, 3D objects and games, all in the browser.</p>
+    <p>Your phone as a mini mixed-reality headset. Camera passthrough, hand tracking, floating screens, 3D objects and games, all in the browser.</p>
     <ul>
-      <li>Open this in Safari and allow camera, motion and location (for weather)</li>
+      <li>Open this in a browser and allow camera, motion and location (for weather)</li>
       <li>Hold the phone in one hand, keep your other hand in front of the back camera</li>
       <li>Good light makes hand tracking much better</li>
     </ul>
@@ -282,8 +282,8 @@ const info = makePanel(`
   <p><b>Open palm, hold still</b> for the menu</p>`, 400, 'info');
 const web = makePanel(`
   <div class="wbar"><button data-act="wBack">Back</button><button data-act="wReload">Reload</button>
-    <a class="btn wOpen" target="_blank" rel="noopener">Open in Safari</a><button data-act="flat" data-p="web">${ico('i-touch')} Touch</button><button data-act="wClose">Close</button></div>
-  <div class="wbox"><iframe class="wf" referrerpolicy="no-referrer"></iframe><div class="wtip">Blank page? That site blocks being opened inside other apps. Tap "Open in Safari".</div></div>
+    <a class="btn wOpen" target="_blank" rel="noopener">Open in browser</a><button data-act="flat" data-p="web">${ico('i-touch')} Touch</button><button data-act="wClose">Close</button></div>
+  <div class="wbox"><iframe class="wf" referrerpolicy="no-referrer"></iframe><div class="wtip">Blank page? That site blocks being opened inside other apps. Tap "Open in browser".</div></div>
   <div class="wlinks">${[['Wikipedia','https://en.m.wikipedia.org/wiki/Virtual_reality'],['Maps','https://maps.google.com/maps?q=Coimbatore&output=embed'],['OpenStreetMap','https://www.openstreetmap.org/export/embed.html?bbox=76.90,10.98,77.02,11.06&layer=mapnik'],['Hacker News','https://news.ycombinator.com/'],['Example','https://example.com/']]
     .map(([n, u]) => `<button data-act="wGo" data-u="${u}">${n}</button>`).join('')}</div>`, 720, 'webp', 1300);
 web.element.hidden = true;
@@ -314,16 +314,16 @@ function spInit(){
   const sc = document.createElement('script'); sc.src = 'https://open.spotify.com/embed/iframe-api/v1'; sc.async = true;
   sc.onerror = () => toast('Spotify could not load right now'); document.head.appendChild(sc);
 }
-/* PS5 cast: Mac (PS Remote Play window) -> WebRTC -> this screen */
+/* Desktop cast: computer screen/window -> WebRTC -> this screen */
 const ps = makePanel(`
-  <div class="wbar"><b style="font-size:22px;align-self:center;margin-right:auto;padding-left:6px">${ico('i-game')} PS5</b>
+  <div class="wbar"><b style="font-size:22px;align-self:center;margin-right:auto;padding-left:6px">${ico('i-game')} Desktop</b>
     <button data-act="psCode">Enter code</button><button data-act="gameMode" class="gmB">${ico('i-bolt')} Game mode</button><button data-act="psUnmute" class="psSnd">${ico('i-sound')} Sound</button><button data-act="psClose">Close</button></div>
   <div class="scr"><canvas class="castC" width="1280" height="720"></canvas></div>
-  <p class="sub psSt" style="margin:10px 6px 0">On your Mac open <b>raw.githack.com/Wearing-wind/Mobile_VR/main/cast.html</b> (Chrome is best), then Menu → PS5 cast → type the code.</p>`, 960, 'psp', 1950);
+  <p class="sub psSt" style="margin:10px 6px 0">On your computer open <b>raw.githack.com/Wearing-wind/Mobile_VR/main/cast.html</b> (Chrome is best), then Menu → Desktop cast → type the code.</p>`, 960, 'psp', 1950);
 ps.element.hidden = true;
 let castPeer = null;
 /* the stream plays in a tiny hidden <video>; frames are painted onto a canvas in the 3D screen
-   (iPhone drops video pictures inside tilted 3D layers, canvases don't have that bug) */
+   (some mobile browsers drop video frames inside tilted 3D layers; canvases avoid that bug) */
 const castV = document.createElement('video');
 castV.playsInline = true; castV.muted = true; castV.autoplay = true; castV.setAttribute('playsinline', '');
 castV.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
@@ -341,14 +341,14 @@ const PH = (() => { const h = new URLSearchParams(location.search).get('ph'); if
 const psSt = t => { q(ps, '.psSt').textContent = t; };
 function loadScript(src){ return new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
 async function castConnect(code){
-  if (!/^\d{4}$/.test(code)) return toast('Type the 4-digit code shown on your Mac');
+  if (!/^\d{4}$/.test(code)) return toast('Type the 4-digit code shown on your computer');
   front(ps); psSt('Connecting…');
   try { await loadScript('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'); } catch { return psSt('Could not load the connection helper. Check your internet'); }
   if (castPeer) castPeer.destroy();
   castPeer = new Peer({...PH, config: {iceServers: [{urls: 'stun:stun.l.google.com:19302'}]}});
   castPeer.on('open', id => {
     const c = castPeer.connect('mobilevr-cast-' + code, {reliable: true});
-    c.on('open', () => { c.send({hello: id}); psSt('Connected to Mac. Waiting for video… (click Start casting on the Mac)'); });
+    c.on('open', () => { c.send({hello: id}); psSt('Connected to computer. Waiting for video… (click Start casting on the computer)'); });
   });
   castPeer.on('call', call => {
     call.answer();
@@ -356,9 +356,9 @@ async function castConnect(code){
       const lowLag = () => { try { for (const r of call.peerConnection.getReceivers()){ if ('jitterBufferTarget' in r) r.jitterBufferTarget = 0; if ('playoutDelayHint' in r) r.playoutDelayHint = 0; } } catch {} };
       lowLag(); setTimeout(lowLag, 2000);
       const first = !castV.srcObject; castV.srcObject = st; castV.play().catch(() => {}); if (first) paintCast(); psSt('Live. Tap Sound once for audio'); });
-    call.on('close', () => psSt('Stream ended. Click Start casting on the Mac again'));
+    call.on('close', () => psSt('Stream ended. Click Start casting on the computer again'));
   });
-  castPeer.on('error', e => psSt(e.type === 'peer-unavailable' ? 'No Mac found with that code. Check the code on the cast page' : 'Connection problem: ' + e.type));
+  castPeer.on('error', e => psSt(e.type === 'peer-unavailable' ? 'No computer found with that code. Check the code on the cast page' : 'Connection problem: ' + e.type));
 }
 function psSound(){ const v = castV; if (!v.srcObject) return false; v.muted = false; v.volume = 1; v.play().catch(() => {}); q(ps, '.psSnd').innerHTML = ico('i-sound') + ' On'; return true; }
 const SYMS = [['Apple', 'NASDAQ:AAPL'], ['Nvidia', 'NASDAQ:NVDA'], ['Tesla', 'NASDAQ:TSLA'], ['Bitcoin', 'BITSTAMP:BTCUSD'], ['Ethereum', 'BITSTAMP:ETHUSD'], ['USD/INR', 'FX_IDC:USDINR'], ['Gold', 'TVC:GOLD'], ['Crude oil', 'TVC:USOIL']];
@@ -390,7 +390,7 @@ const webHist = [];
 function openWeb(u, push = true){
   if (!/^https?:\/\//i.test(u)) u = /\.[a-z]{2,}(\/|$)/i.test(u) && !/\s/.test(u) ? 'https://' + u : 'https://en.m.wikipedia.org/w/index.php?search=' + encodeURIComponent(u);
   if (push) webHist.push(u);
-  q(web, '.wf').src = u; q(web, '.wOpen').href = u; toast('Loading… if it stays blank, tap Open in Safari');
+  q(web, '.wf').src = u; q(web, '.wOpen').href = u; toast('Loading… if it stays blank, tap Open in browser');
   if (web.element.hidden) front(web);
 }
 const clock = makePanel(`<div class="clk"><b class="t">--:--</b><span class="d"></span></div>`, 330, 'clockp');
@@ -692,7 +692,7 @@ const APPS = [
   ['Maps', ico('i-pin'), '#34a853', 'maps'], ['Keyboard', ico('i-keyboard'), '#6c7385', 'kb'], ['Draw', ico('i-pen'), '#ff4f9a', 'draw'],
   ['Pop game', ico('i-game'), '#ffb020', 'game'], ['3D', ico('i-cube'), '#14b8d6', 'obj'], ['Space', ico('i-star'), '#6b4cff', 'worldT'],
   ['Weather', ico('i-sun'), '#f5a623', 'wxHere'], ['Instagram', ico('i-at'), '#d62976', 'ext', 'https://instagram.com'],
-  ['X', 'X', '#222', 'ext', 'https://x.com'], ['Stocks', ico('i-chart'), '#0f9d58', 'stHere'], ['Netflix', 'N', '#e50914', 'ext', 'https://www.netflix.com'], ['Snapshot', ico('i-camera'), '#ff7a1a', 'snap'], ['PS5', ico('i-game'), '#2f5bd3', 'psHere'], ['Settings', ico('i-gear'), '#555b6e', 'menu']
+  ['X', 'X', '#222', 'ext', 'https://x.com'], ['Stocks', ico('i-chart'), '#0f9d58', 'stHere'], ['Netflix', 'N', '#e50914', 'ext', 'https://www.netflix.com'], ['Snapshot', ico('i-camera'), '#ff7a1a', 'snap'], ['Desktop', ico('i-game'), '#2f5bd3', 'psHere'], ['Settings', ico('i-gear'), '#555b6e', 'menu']
 ];
 const ringEl = $('#ring');
 ringEl.innerHTML = APPS.map(([n, ic, c, a, u], i) => {
@@ -740,14 +740,14 @@ const acts = {
   kGo: () => { if (!kText.trim()) return toast('Type something first'); openWeb(kText.trim()); front(web); },
   kYT: () => { const id = parseId(kText); if (!id) return toast('Type or paste a YouTube link first'); loadYT(id); front(vid); toast('Tap the video once for sound'); },
   ringClose: () => hideRing(),
-  psHere: () => { front(ps); if (!castV.srcObject) toast('Open the cast page on your Mac, then Menu → PS5 cast'); },
+  psHere: () => { front(ps); if (!castV.srcObject) toast('Open the cast page on your computer, then Menu → Desktop cast'); },
   psCode: () => { toggleMenu(true); $('#castCode').focus(); },
   castGo: () => { castConnect($('#castCode').value.trim()); },
-  psUnmute: () => { if (!psSound()) toast('Connect to your Mac first'); },
-  gameMode: e => { handsPaused = !handsPaused; if (handsPaused) res = null; e.innerHTML = ico('i-bolt') + (handsPaused ? ' Game mode: ON' : ' Game mode'); toast(handsPaused ? 'Hand tracking paused for less lag. Use finger taps' : 'Hand tracking back on'); },
+  psUnmute: () => { if (!psSound()) toast('Connect to your computer first'); },
+  gameMode: e => { handsPaused = !handsPaused; if (handsPaused){ res = null; resetHandTrack(); } e.innerHTML = ico('i-bolt') + (handsPaused ? ' Game mode: ON' : ' Game mode'); toast(handsPaused ? 'Hand tracking paused for less lag. Use finger taps' : 'Hand tracking back on'); },
   psClose: () => { ps.element.hidden = true; },
   snap: () => snapshot(), shotClose: () => { $('#shot').hidden = true; },
-  sound: () => { if (!ps.element.hidden && psSound()) return toast('PS5 sound on'); ytCmd('unMute'); ytCmd('setVolume', [100]); muted = false; syncBtns(); flatOn(vid); toast('Tap the speaker / unmute icon on the video, then Done'); },
+  sound: () => { if (!ps.element.hidden && psSound()) return toast('Desktop sound on'); ytCmd('unMute'); ytCmd('setVolume', [100]); muted = false; syncBtns(); flatOn(vid); toast('Tap the speaker / unmute icon on the video, then Done'); },
   flat: e => { const o = NAMED[e.dataset.p]; if (o) flatOn(o); },
   flatOff: () => flatOff(),
   beep: () => { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
@@ -757,7 +757,7 @@ const acts = {
   stHere: () => { if (!q(stocks, '.stf').src) stockOverview(); front(stocks); },
   stSym: e => stockChart(e.dataset.s, e.dataset.n), stOverview: () => stockOverview(), stClose: () => { stocks.element.hidden = true; },
   kStock: () => { let t = kText.trim().toUpperCase().replace(/\s+/g, ''); if (!t) return toast('Type a stock symbol, like AAPL or BTCUSD'); stockChart(t, t); front(stocks); },
-  swapLR: () => { swapLR = !swapLR; toast('Swapped. Your hands are now labelled the other way'); },
+  swapLR: () => { swapLR = !swapLR; resetHandTrack(); toast('Swapped. Your hands are now labelled the other way'); },
   recenter: () => { layout(); objects.forEach((o, i) => o.position.copy(flatFwd().applyAxisAngle(UP, (i - (objects.length - 1) / 2) * .35)).multiplyScalar(900)); toast('Moved everything in front of you'); },
   skel: e => { showSkel = !showSkel; e.textContent = showSkel ? 'Hide hands' : 'Show hands'; },
   wx: e => { wx.element.hidden = !wx.element.hidden; e.textContent = wx.element.hidden ? 'Show weather' : 'Hide weather'; },
@@ -836,6 +836,7 @@ document.addEventListener('pointerup', () => { if (touchDrag){ endDrag(); touchD
 
 /* ---------- hand tracking ---------- */
 let hl = null, res = null, lastT = -1, frames = 0, fps = 0, fpsT = performance.now();
+let lastDetect = 0, detectEvery = 2, detectCount = 0;   // run MediaPipe every other frame
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const PALM = [0, 1, 5, 9, 13, 17];
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -854,9 +855,12 @@ async function loadHands(st){
 }
 let handsPaused = false;
 function track(now){
+  // Detection is capped (every other frame). Drawing/interaction still runs every frame using the last result.
   if (handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT) return;
+  if (detectCount % detectEvery !== 0){ detectCount++; return; }
+  detectCount++;
   lastT = cam.currentTime;
-  try { res = hl.detectForVideo(cam, now); frames++; } catch {}
+  try { res = hl.detectForVideo(cam, now); } catch {}
 }
 
 const cur = {x: 0, y: 0, on: false};
@@ -900,9 +904,50 @@ function pinchEnd(){
   if (pend && !drag && pend.video && performance.now() - pend.t < 350) playTimer = setTimeout(() => acts.play(), 380);
   pend = null; stroke = null; endDrag();
 }
-/* left/right hands (labels checked on iPhone back camera).
+/* left/right hands (labels checked on a phone back camera).
    handCfg.pointer = which hand drives the cursor; more roles can be assigned later. */
 let swapLR = false; const handCfg = {pointer: 'R'}; let sides = '';
+/* track only the user's own hands: max one L + one R, score/size gated, wrist-matched across frames */
+const handTrack = {L: null, R: null}; // {x,y,miss} in normalized frame coords
+const HAND_SCORE_MIN = 0.7, HAND_MIN_SIZE = 0.04, HAND_JUMP = 0.25, HAND_MISS_MAX = 6;
+let trackedHands = [];
+function handBox(lm){
+  let minX = 1, minY = 1, maxX = 0, maxY = 0;
+  for (const p of lm){ if (p.x < minX) minX = p.x; if (p.y < minY) minY = p.y; if (p.x > maxX) maxX = p.x; if (p.y > maxY) maxY = p.y; }
+  return {w: maxX - minX, h: maxY - minY};
+}
+function resetHandTrack(){ handTrack.L = handTrack.R = null; trackedHands = []; sides = ''; }
+function filterHands(){
+  const hd = (res && (res.handednesses || res.handedness)) || [];
+  const lms = (res && res.landmarks) || [];
+  const raw = [];
+  for (let i = 0; i < lms.length; i++){
+    const lm = lms[i], info = hd[i] && hd[i][0];
+    const score = info && typeof info.score === 'number' ? info.score : 0;
+    const n = info && info.categoryName;
+    const side = n ? (((n === 'Left') !== swapLR) ? 'L' : 'R') : '?';
+    if (score < HAND_SCORE_MIN || side === '?') continue;
+    const box = handBox(lm);
+    if (box.w < HAND_MIN_SIZE || box.h < HAND_MIN_SIZE) continue; // usually a far/background hand
+    raw.push({lm, side, score, wrist: {x: lm[0].x, y: lm[0].y}});
+  }
+  const chosen = {L: null, R: null};
+  for (const side of ['L', 'R']){
+    const cands = raw.filter(h => h.side === side).sort((a, b) => b.score - a.score);
+    const prev = handTrack[side];
+    if (!cands.length){
+      if (prev){ prev.miss++; if (prev.miss > HAND_MISS_MAX) handTrack[side] = null; }
+      continue;
+    }
+    let picked = null;
+    if (prev) picked = cands.find(h => Math.hypot(h.wrist.x - prev.x, h.wrist.y - prev.y) < HAND_JUMP) || null;
+    else picked = cands[0]; // first sighting: take the best-confidence hand for this side
+    if (picked){ handTrack[side] = {x: picked.wrist.x, y: picked.wrist.y, miss: 0}; chosen[side] = picked; }
+    else if (prev){ prev.miss++; if (prev.miss > HAND_MISS_MAX) handTrack[side] = null; }
+  }
+  trackedHands = ['L', 'R'].map(s => chosen[s]).filter(Boolean);
+  sides = trackedHands.map(h => h.side).sort().join('+');
+}
 function drawHand(P, size){
   hx.beginPath(); PALM.forEach((i, k) => k ? hx.lineTo(...P[i]) : hx.moveTo(...P[i])); hx.closePath();
   hx.fillStyle = 'rgba(210,220,255,.18)'; hx.fill();
@@ -919,13 +964,9 @@ function drawHand(P, size){
 }
 function handle(dt){
   hx.clearRect(0, 0, W, H);
-  const hd = (res && (res.handednesses || res.handedness)) || [];
-  const hands = ((res && res.landmarks) || []).map((lm, i) => {
-    const P = lm.map(toScr), n = hd[i] && hd[i][0] && hd[i][0].categoryName;
-    P.side = n ? (((n === 'Left') !== swapLR) ? 'L' : 'R') : '?'; return P;
-  });
+  // trackedHands is updated only when a new detection ran; reuse it between detection frames.
+  const hands = trackedHands.map(h => { const P = h.lm.map(toScr); P.side = h.side; return P; });
   hands.sort((a, b) => (b.side === handCfg.pointer) - (a.side === handCfg.pointer));
-  sides = hands.map(h => h.side).sort().join('+');
   if (!hands.length){
     if (pinching) pinchEnd(); cur.on = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); sides = '';
     if (ringOn){ ringKeep -= dt; if (ringKeep <= 0) hideRing(); }
@@ -1070,7 +1111,7 @@ function flatOff(){
 }
 
 /* ---------- snapshot: room + screens + 3D + drawings in one picture ---------- */
-const PNAME = {vid: 'YouTube', info: 'Hand controls', clock: '', wx: '', web: 'Browser', kb: 'Keyboard', stocks: 'Stocks', sp: 'Spotify', ps: 'PS5'};
+const PNAME = {vid: 'YouTube', info: 'Hand controls', clock: '', wx: '', web: 'Browser', kb: 'Keyboard', stocks: 'Stocks', sp: 'Spotify', ps: 'Desktop'};
 function snapshot(){
   const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR;
   const x = c.getContext('2d'); x.scale(DPR, DPR);
@@ -1104,20 +1145,28 @@ function snapshot(){
 /* ---------- main loop ---------- */
 let prev = performance.now();
 function loop(now){
+  if (!loopOn) return;
+  requestAnimationFrame(loop);
   const dt = Math.min(.1, (now - prev) / 1000); prev = now;
-  updCam(); track(now);
-  const tips = handle(dt);
+  updCam();
+  const before = detectCount;
+  track(now);                           // capped detection (every other frame)
+  if (detectCount !== before) filterHands(); // only recompute hand selection on new detection
+  else if (handsPaused) resetHandTrack();
+  const tips = handle(dt);              // runs every frame using the last (or fresh) result
   if (touchTip) tips.push(touchTip);
   updGame(dt, tips); animObjects(dt, now / 1000);
   if (world === 'space') drawEnv();
   drawFx(dt);
+  // Skip 3D/CSS rendering work for hidden/off-screen panels.
+  for (const o of panels){ o.visible = !o.element.hidden && o.element.style.visibility !== 'hidden'; }
   gl.render(glScene, camera); if (!flatO) css.render(scene, camera);
+  frames++;
   if (now - fpsT > 1000){
     fps = frames; frames = 0; fpsT = now;
-    $('#dot').classList.toggle('ok', tips.length > 0);
+    $('#dot').classList.toggle('ok', trackedHands.length > 0);
     $('#chipT').textContent = (hl ? (sides ? 'Hands: ' + sides : 'Show your hand') + ` · ${fps} fps` : 'Hands off') + (motionOK && ori ? ' · Motion on' : ' · Motion off');
   }
-  requestAnimationFrame(loop);
 }
 /* finger touches also pop balloons */
 let touchTip = null;
@@ -1126,6 +1175,10 @@ addEventListener('pointermove', e => { if (touchTip) touchTip = [e.clientX, e.cl
 addEventListener('pointerup', () => { touchTip = null; });
 
 /* ---------- start ---------- */
+let loopOn = false;
+function startLoop(){ if (loopOn) return; loopOn = true; prev = performance.now(); fpsT = prev; frames = 0; requestAnimationFrame(loop); }
+function stopLoop(){ loopOn = false; resetHandTrack(); res = null; }
+
 $('#go').addEventListener('click', async () => {
   const stEl = $('#st'), st = t => stEl.textContent = t;
   $('#go').disabled = true;
@@ -1139,14 +1192,18 @@ $('#go').addEventListener('click', async () => {
     const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}});
     cam.srcObject = s; await cam.play();
   } catch {
-    st('Camera blocked. Open this link in Safari and allow camera access.'); $('#go').disabled = false; return;
+    st('Camera blocked. Open this link in a browser that allows camera access, then allow the camera.'); $('#go').disabled = false; return;
   }
   st('Loading hand tracking (about 8 MB)…');
   try { await loadHands(st); } catch { toast('Hand tracking failed to load. Finger taps still work'); }
   $('#start').remove();
   loadYT('aqz-KE-bpKQ'); loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
-  layout(); requestAnimationFrame(loop);
-  addEventListener('pagehide', saveLayout); document.addEventListener('visibilitychange', () => { if (document.hidden) saveLayout(); });
+  layout(); startLoop();
+  addEventListener('pagehide', saveLayout);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden){ saveLayout(); stopLoop(); }
+    else { resetHandTrack(); startLoop(); }
+  });
   setTimeout(() => { restoreLayout(); setInterval(saveLayout, 3000); }, 450);
   if (!motionOK) toast('Motion is off, so things will not stay put');
 });

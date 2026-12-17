@@ -1,6 +1,6 @@
 # Mobile VR
 
-Mobile VR turns a phone into a small mixed-reality headset using only the browser. It overlays floating glass screens, 3D objects, drawings, and hand-tracking feedback on the live camera feed, so you can interact with YouTube, a browser, Spotify, stocks, and a PS5 stream without wearing a headset.
+Mobile VR turns a phone into a small mixed-reality headset using only the browser. It overlays floating glass screens, 3D objects, drawings, and hand-tracking feedback on the live camera feed, so you can interact with YouTube, a browser, Spotify, stocks, and a desktop screen stream without wearing a headset.
 
 Everything is static: there is no build step and no backend. The app loads a few libraries and widgets from public CDNs at runtime, so an internet connection is needed for the full experience.
 
@@ -8,17 +8,17 @@ Everything is static: there is no build step and no backend. The app loads a few
 
 - **Camera passthrough** or a starfield "space" world.
 - **Two-hand tracking** with MediaPipe: point-and-hold to click, pinch to click, pinch-and-hold to move screens/objects, and two hands to resize.
-- **Floating panels:** YouTube, a general web browser, Spotify, TradingView charts, weather, clock, on-screen keyboard, and PS5 cast.
+- **Floating panels:** YouTube, a general web browser, Spotify, TradingView charts, weather, clock, on-screen keyboard, and desktop screen cast.
 - **Palm launcher:** hold an open palm still to bring up a ring of app icons; make a fist to close it.
 - **Extras:** air drawing, a 60-second balloon pop game, 3D objects, snapshots, and a layout that is remembered in the browser.
 - **Installable PWA** with a standalone window and an offline shell for the two HTML pages.
 
 ## Requirements
 
-- A modern mobile browser with camera, WebGL, and WebRTC support. **Safari on iPhone is the best-tested option.**
+- A modern mobile browser with camera, WebGL, and WebRTC support (recent iOS/Android browsers are good options).
 - **HTTPS** (or `localhost`) for camera access, screen sharing, and PWA installation.
 - Internet access for three.js, MediaPipe, PeerJS, Spotify, TradingView, weather, and YouTube embeds.
-- For casting: a **Mac running Chrome** with PS Remote Play, and both devices on the same Wi-Fi.
+- For casting: a computer running Chrome (or another browser that supports screen sharing), and both devices on the same Wi-Fi.
 
 ## Quick start
 
@@ -42,7 +42,7 @@ Then open <http://localhost:8000/> and click **Start**. Allow camera access when
 
 A phone cannot use your computer's `localhost`. Use one of these instead:
 
-1. **Deploy the folder to any HTTPS static host** (GitHub Pages, Netlify, Cloudflare Pages, etc.), then open that URL in Safari.
+1. **Deploy the folder to any HTTPS static host** (GitHub Pages, Netlify, Cloudflare Pages, etc.), then open that URL in your phone browser.
 2. Or expose your local server with an HTTPS tunnel, for example:
 
    ```bash
@@ -72,7 +72,7 @@ Hand tracking downloads about 8 MB on first start; finger taps work even if it f
 | Open settings | Tap **Menu** in the bottom-right corner |
 | Use a player with your finger | Tap **Touch** on that panel; the panel lays flat, then tap **Done** when finished |
 
-The **Menu** contains air draw, the pop game, 3D objects, stocks, world switching, the PS5 cast code field, a browser address bar, screen controls, drawing options, and a YouTube link field. The two small buttons on the bottom-left are **Snapshot** and **Sound**.
+The **Menu** contains air draw, the pop game, 3D objects, stocks, world switching, the desktop cast code field, a browser address bar, screen controls, drawing options, and a YouTube link field. The two small buttons on the bottom-left are **Snapshot** and **Sound**.
 
 Your screen positions, world choice, and drawings are saved locally in the browser. **Menu → Reset layout** restores the default arrangement.
 
@@ -83,19 +83,19 @@ Your screen positions, world choice, and drawings are saved locally in the brows
 - Browsers block autoplay with sound, so videos start muted. Press **Play** to start, then **Sound on** to unmute. If the browser still keeps it silent, tap **Touch** and use the speaker/unmute control inside the video itself.
 - If a video is private, removed, or has embedding disabled, the panel shows a clear message with an **Open on YouTube** link.
 
-## PS5 casting
+## Desktop screen casting
 
-1. On your Mac, open **cast.html** from this same project in Chrome. On the deployed version this is `https://<your-site>/cast.html`.
-2. Start **PS Remote Play** and connect to your PS5.
-3. On the cast page, click **Start casting** and share the PS Remote Play window (choose *Entire screen* in Chrome and enable system audio if you want sound).
-4. The page shows a four-digit code. On your phone, open **Menu → PS5 cast**, type that code, and tap **Connect**.
-5. Keep the Mac tab open while casting. Video travels directly over your Wi-Fi; the free PeerJS server is only used to introduce the two devices.
+1. On your computer, open **cast.html** from this same project in Chrome. On the deployed version this is `https://<your-site>/cast.html`.
+2. Open the screen, window, or app you want to share.
+3. On the cast page, click **Start casting** and share the screen, window, or tab. In Chrome, enable system audio if you want sound on your phone.
+4. The page shows a four-digit code. On your phone, open **Menu → Desktop cast**, type that code, and tap **Connect**.
+5. Keep the computer tab open while casting. Video travels directly over your Wi-Fi; the free PeerJS server is only used to introduce the two devices.
 
 If it fails to connect, check that both devices are on the same Wi-Fi and that the code is still valid.
 
 ## Install as an app
 
-- **iPhone/iPad:** open the HTTPS URL in Safari → **Share** → **Add to Home Screen**.
+- **iOS (Safari):** open the HTTPS URL → **Share** → **Add to Home Screen**.
 - **Android/Chrome:** open the HTTPS URL → **⋮** → **Install app**.
 
 `manifest.json` defines the name `Mobile_VR`, standalone display, the `#5ee0ff` theme, and 192/512 px icons. `sw.js` caches `index.html` and `cast.html` so the shell opens offline; live camera, hand tracking, and embedded services still require a network connection.
@@ -113,7 +113,7 @@ If it fails to connect, check that both devices are on the same Wi-Fi and that t
 | File | Purpose |
 | --- | --- |
 | `index.html` | Main app: UI, camera, hand tracking, panels, 3D scene, games, PWA registration |
-| `cast.html` | Mac sender page for PS5 screen casting |
+| `cast.html` | Computer sender page for desktop screen casting |
 | `manifest.json` | PWA name, display mode, theme colour, and icons |
 | `sw.js` | Minimal service worker caching the two HTML pages |
 | `icon-192.png`, `icon-512.png` | Install icons |

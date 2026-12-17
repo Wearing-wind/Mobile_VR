@@ -25,15 +25,15 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:18px;border:1px
 <body>
 <div class="card">
   <h1>Mobile VR <span>Cast</span></h1>
-  <div class="code"><b id="code">····</b><small>On your iPhone in Mobile VR: Menu → PS5 cast → type this code → Connect.</small></div>
+  <div class="code"><b id="code">····</b><small>On your phone in Mobile VR: Menu → Desktop cast → type this code → Connect.</small></div>
   <ol>
-    <li>Open the <b>PS Remote Play</b> app on this Mac and connect to your PS5.</li>
-    <li>Click <b>Start casting</b> below and pick the <b>PS Remote Play window</b>. In Chrome, choose <b>Entire screen</b> and switch on <b>system audio</b> if you want the sound on your phone.</li>
-    <li>Keep this tab open. Your DualSense stays connected as normal.</li>
+    <li>Open the screen, window, or app you want to share on this computer.</li>
+    <li>Click <b>Start casting</b> below and pick the screen, window, or tab to share. In Chrome, switch on <b>system audio</b> if you want sound on your phone.</li>
+    <li>Keep this tab open while casting.</li>
   </ol>
   <div class="row"><button id="go">Start casting</button><button id="stop" class="ghost" hidden>Stop</button><span id="st">Getting a code…</span></div>
   <video id="pv" autoplay muted playsinline></video>
-  <p class="note">Video goes straight from this Mac to your phone over your Wi-Fi. A free PeerJS server only helps the two devices find each other. If the phone can't connect, make sure both are on the same Wi-Fi.</p>
+  <p class="note">Video goes straight from this computer to your phone over your Wi-Fi. A free PeerJS server only helps the two devices find each other. If the phone can't connect, make sure both are on the same Wi-Fi.</p>
 </div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
@@ -56,7 +56,7 @@ function makePeer(){
     });
   });
 }
-/* low lag: prefer H.264 (hardware decode on iPhone), cap bitrate, keep frame rate over sharpness */
+/* low lag: prefer H.264 (hardware decode on phones), cap bitrate, keep frame rate over sharpness */
 function preferH264(sdp){
   const lines = sdp.split('\r\n'), mi = lines.findIndex(l => l.startsWith('m=video'));
   if (mi < 0) return sdp;
