@@ -15,7 +15,7 @@
    PICTURE: floating glass screens + real 3D objects over the live camera, ghost hands
    COLOUR and TYPE: near-black glass, white ink, cyan #5ee0ff accent; system UI font
    LAYOUT: full-bleed camera, 3D panels, small HUD chip + menu sheet + tool bars */
-:root{--acc:#5ee0ff;--glass:rgba(18,20,28,.78);--ink:#f4f7ff}
+:root{--acc:#5ee0ff;--glass:rgba(12,15,22,.86);--ink:#f4f7ff;--stroke:rgba(255,255,255,.16)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 #cam,#env,#gl,#fx,#hands{position:fixed;inset:0;width:100%;height:100%}
@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -
 #gl{z-index:3}#fx{z-index:4}#hands{z-index:5}
 #world{position:fixed;inset:0;z-index:2}
 #world>div{pointer-events:none}
-.panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
+.panel,.hud-card{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid var(--stroke);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);direction:ltr;unicode-bidi:plaintext;outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
 .panel.aim{outline-color:rgba(94,224,255,.45)}
 .panel.held{outline-color:var(--acc)}
 .panel[hidden]{display:none}
@@ -38,14 +38,27 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -
 .held .grab::after{background:var(--acc)}
 .bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 button{font:600 18px/1 inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px;cursor:pointer;transition:transform .12s,background .12s}
-button.hover{background:rgba(94,224,255,.25);border-color:var(--acc)}
+button.hover,button:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:3px;background:rgba(94,224,255,.25);border-color:var(--acc)}
 button.flash{transform:scale(.92);background:var(--acc);color:#001018}
+button[aria-pressed="true"],button.active{background:rgba(94,224,255,.24);border-color:var(--acc);color:var(--acc)}
 .wbar,.wlinks{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .wbar{margin-bottom:10px}.wlinks{margin-top:10px}
 .btn{display:inline-flex;align-items:center;font:600 18px/1 inherit;color:var(--ink);text-decoration:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px}
 .wbox{position:relative;height:540px;border-radius:16px;overflow:hidden;background:#fff}
 .wbox iframe{position:relative;z-index:1;width:100%;height:100%;border:0;display:block;background:transparent}
 .wtip{position:absolute;inset:auto 16px 16px;z-index:0;color:#334;font-size:17px;text-align:center}
+.vinput-wrap{position:relative;display:flex;flex:1;min-width:0;margin-bottom:10px}
+.vinput{flex:1;width:100%;min-width:0;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--stroke);border-radius:14px;padding:0 14px;min-height:56px;font:16px/1.4 inherit;caret-color:transparent;resize:none}
+#xrBtn{display:none!important}
+textarea.vinput{min-height:170px;padding:12px 14px;line-height:1.4}
+.vinput.vinput-active{border-color:var(--acc)!important;box-shadow:0 0 0 2px rgba(94,224,255,.22)}
+.vcaret{position:absolute;left:14px;top:12px;width:2px;height:22px;background:var(--acc);animation:blink 1s steps(1) infinite;pointer-events:none;z-index:2}
+.vcaret[hidden]{display:none}
+.wfall{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;gap:10px;align-items:center;justify-content:space-between;background:rgba(8,10,16,.9);border:1px solid var(--stroke);border-radius:14px;padding:10px 14px;font-size:14px;color:#dfe6f5}
+.wfall[hidden]{display:none}
+.wfall a{color:var(--acc);font-weight:700;pointer-events:auto;text-decoration:none}
+.start-links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.start-links .btn{font-size:14px;min-height:56px;padding:0 14px}
 .info h2{margin:2px 4px 10px;font-size:24px;line-height:1.1}
 .info p{margin:0 4px 9px;font-size:17px;color:#cdd5ea}
 .info b{color:var(--acc)}
@@ -80,7 +93,9 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .rclose{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:22px}
 .app.hover{transform:scale(1.18);border-color:#fff;z-index:2}.app.hover span{display:block;font-size:15px;background:rgba(0,0,0,.7);padding:3px 8px;border-radius:8px}
 @keyframes pop{from{transform:scale(0);opacity:0}}
-.kout{min-height:60px;background:rgba(0,0,0,.45);border-radius:14px;padding:14px 18px;font-size:26px;margin-bottom:10px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.kout{min-height:60px;background:rgba(0,0,0,.45);border:1px solid var(--stroke);border-radius:14px;padding:12px 18px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden}
+.kout .ktext{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;unicode-bidi:plaintext}
+.kout .ktarget{font-size:12px;color:#9fb0cc;text-transform:uppercase;letter-spacing:.08em;flex:none}
 .kcar{display:inline-block;width:2px;height:30px;background:var(--acc);margin-left:2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .krow{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
@@ -91,7 +106,6 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 #menu h3{margin:4px 0 0;font-size:15px;color:#aab4cc;font-weight:600}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 button.sel{border-color:var(--acc);color:var(--acc)}
-#url,#wurl,#castCode{flex:1;min-width:0;font:16px inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:0 14px;min-height:54px}
 .tbar{pointer-events:auto;position:absolute;left:12px;right:12px;top:max(56px,calc(env(safe-area-inset-top) + 46px));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--glass);border-radius:22px;padding:10px;max-width:520px;margin:auto}
 .sw{width:54px;padding:0;border:3px solid rgba(255,255,255,.25)}
 .sw.sel{border-color:#fff}
@@ -169,48 +183,41 @@ button .ic{margin-right:3px}
   </div>
   <div id="toast"></div>
   <div id="ring" hidden></div>
-  <div id="menu" hidden>
+  <div id="menu" class="hud-card" hidden>
+    <h3>Panels</h3>
+    <div class="row"><button data-act="webHere">Browser</button><button data-act="notesHere">AR Notes</button><button data-act="kb">Keyboard</button><button data-act="ytHere">YouTube</button></div>
     <h3>Play</h3>
-    <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">Add 3D object</button><button data-act="stHere">Stocks</button></div>
+    <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">3D object</button><button data-act="stHere">Stocks</button></div>
     <h3>World</h3>
-    <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="space" id="bSpace">Space</button></div>
+    <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="space" id="bSpace">Space</button><button data-act="wx" id="bWx">Hide weather</button></div>
     <h3>Desktop cast</h3>
-    <div class="row"><input id="castCode" placeholder="4-digit code from computer" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
-    <h3>Browser</h3>
-    <div class="row"><input id="wurl" placeholder="Website or search" inputmode="url" autocomplete="off" autocapitalize="off"><button data-act="wOpenUrl">Open</button></div>
-    <h3>Screens</h3>
-    <div class="row"><button data-act="recenter">Bring all here</button><button data-act="wx" id="bWx">Hide weather</button><button data-act="clearObj">Remove 3D objects</button><button data-act="skel">Hide hands</button><button data-act="swapLR">Swap left/right</button><button data-act="resetLayout">Reset layout</button><button data-act="beep">Sound test</button></div>
-    <h3>Drawings</h3>
-    <div class="row"><button data-act="clearDraw">Clear drawings</button><button data-act="keepDraw" id="bKeep">Keep drawings: Off</button></div>
-    <h3>Play a YouTube link</h3>
-    <div class="row"><input id="url" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button data-act="load">Play</button></div>
-    <div class="row"><button data-act="close">Close menu</button></div>
+    <div class="row"><input id="castCode" class="vinput" placeholder="4-digit code" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
+    <h3>YouTube link</h3>
+    <div class="row"><input id="url" class="vinput" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button data-act="load">Play</button></div>
+    <h3>Tools</h3>
+    <div class="row"><button data-act="recenter">Bring all here</button><button data-act="resetLayout">Reset layout</button><button data-act="keepDraw" id="bKeep">Keep drawings: Off</button><button data-act="clearDraw">Clear drawings</button><button data-act="clearObj">Remove 3D objects</button><button data-act="skel">Hide hands</button><button data-act="swapLR">Swap hands</button><button data-act="beep">Sound test</button></div>
+    <div class="row"><button data-act="vrToggle" id="menuVr" aria-pressed="false">VR mode: Off</button><button data-act="close">Close menu</button></div>
   </div>
-  <button id="menuBtn" data-act="menu">Menu</button>
+  <button id="menuBtn" data-act="menu" aria-haspopup="true">Menu</button>
   <button id="shotBtn" class="hudb" data-act="snap" style="left:14px" aria-label="Snapshot"><svg class="ic" aria-hidden="true"><use href="#i-camera"></use></svg></button>
   <button id="sndBtn" class="hudb" data-act="sound" style="left:88px" aria-label="Sound"><svg class="ic" aria-hidden="true"><use href="#i-sound"></use></svg></button>
+  <button id="vrBtn" class="hudb" data-act="vrToggle" style="left:162px" aria-label="VR mode" aria-pressed="false">VR</button>
   <div id="shot" hidden><img id="shotImg" alt="Mobile VR snapshot"><p>Long-press the picture to save it to Photos</p>
     <div class="row" style="justify-content:center"><button id="shareB">Share</button><button data-act="shotClose">Close</button></div></div>
 </div>
 
 <div id="start">
-  <div class="card">
+  <div class="card hud-card">
     <h1>Mobile <span>VR</span></h1>
-    <p>Your phone as a mini mixed-reality headset. Camera passthrough, hand tracking, floating screens, 3D objects and games, all in the browser.</p>
+    <p>Flat camera passthrough is the default. A VR/stereo toggle is ready for when your headset arrives.</p>
     <ul>
-      <li>Open this in a browser and allow camera, motion and location (for weather)</li>
-      <li>Hold the phone in one hand, keep your other hand in front of the back camera</li>
+      <li>Allow camera access; motion and location are optional</li>
+      <li>Keep one hand in front of the back camera for tracking</li>
       <li>Good light makes hand tracking much better</li>
     </ul>
-    <div style="margin-top:12px;display:flex;gap:8px;justify-content:center">
-      <a href="./cast.html" class="btn" style="font-size:14px;padding:6px 12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;color:var(--ink);text-decoration:none">
-        <svg class="ic" aria-hidden="true"><use href="#i-game"></use></svg> Cast
-      </a>
-    </div>
-    <div id="installBtn" style="margin-top:12px;display:none;justify-content:center">
-      <button id="installBtnEl" class="btn" style="font-size:14px;padding:8px 16px;background:var(--acc);color:#001018;border:none;border-radius:8px;font-weight:600;cursor:pointer">
-        Install Mobile VR
-      </button>
+    <div class="start-links">
+      <a href="./cast.html" class="btn"><svg class="ic" aria-hidden="true"><use href="#i-game"></use></svg> Cast</a>
+      <span id="installBtn" style="display:none"><button id="installBtnEl" class="btn kgo">Install Mobile VR</button></span>
     </div>
     <button id="go">Start</button>
     <div id="st"></div>
@@ -219,37 +226,28 @@ button .ic{margin-right:3px}
 
 <script>
 if ('beforeinstallprompt' in window) {
+  const $ = s => document.querySelector(s);
   let deferredPrompt = null;
-  const installBtn = $('#installBtnEl');
-  const installBtnContainer = $('#installBtn');
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    installBtnContainer.style.display = 'flex';
+  const installBtn = $('#installBtnEl'), installBtnContainer = $('#installBtn');
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferredPrompt = e;
+    if (!window.matchMedia('(display-mode: standalone)').matches) installBtnContainer.style.display = 'flex';
   });
   installBtn.onclick = () => {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.then((choiceResult) => {
-        installBtnContainer.style.display = 'none';
-        deferredPrompt = null;
-      });
-    }
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { installBtnContainer.style.display = 'none'; deferredPrompt = null; });
   };
-  // Hide install button if already in standalone mode
-  if (window.matchMedia('(display-mode: standalone)').matches) {
-    installBtnContainer.style.display = 'none';
-  }
-  // Re-check when display mode changes
-  window.matchMedia('(display-mode: standalone)').addListener((m) => {
-    if (m.matches) installBtnContainer.style.display = 'none';
-  });
+  const standalone = window.matchMedia('(display-mode: standalone)');
+  if (standalone.matches) installBtnContainer.style.display = 'none';
+  standalone.addEventListener('change', m => { if (m.matches) installBtnContainer.style.display = 'none'; });
 }
 </script>
 
 <script type="module">
 import * as THREE from 'three';
 import {CSS3DRenderer, CSS3DObject} from 'three/addons/renderers/CSS3DRenderer.js';
+import {VRButton} from 'three/addons/webxr/VRButton.js';
 {
 const $ = s => document.querySelector(s);
 const ico = id => `<svg class="ic" aria-hidden="true"><use href="#${id}"></use></svg>`;
@@ -265,6 +263,16 @@ const scene = new THREE.Scene(), glScene = new THREE.Scene();
 const css = new CSS3DRenderer(); $('#world').appendChild(css.domElement);
 const gl = new THREE.WebGLRenderer({canvas: $('#gl'), alpha: true, antialias: true});
 gl.setPixelRatio(DPR); gl.setClearColor(0x000000, 0);
+gl.xr.enabled = true; gl.xr.setReferenceSpaceType('local-floor');
+const xrBtn = VRButton.createButton(gl); xrBtn.id = 'xrBtn'; xrBtn.style.display = 'none'; document.body.appendChild(xrBtn);
+function syncVrButtons(){
+  const on = gl.xr.isPresenting;
+  const hud = document.getElementById('vrBtn'), menu = document.getElementById('menuVr');
+  if (hud){ hud.textContent = 'VR'; hud.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  if (menu){ menu.textContent = 'VR mode: ' + (on ? 'On' : 'Off'); menu.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+}
+gl.xr.addEventListener('sessionstart', syncVrButtons);
+gl.xr.addEventListener('sessionend', syncVrButtons);
 glScene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
 const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(800, 1600, 900); glScene.add(sun);
 function resize(){
@@ -322,17 +330,38 @@ const info = makePanel(`
   <p><b>Open palm, hold still</b> for the menu</p>`, 400, 'info');
 const web = makePanel(`
   <div class="wbar"><button data-act="wBack">Back</button><button data-act="wForward">Forward</button><button data-act="wReload">Reload</button><button data-act="wHome">Home</button>
-    <a class="btn wOpen" target="_blank" rel="noopener">Open in browser</a><button data-act="flat" data-p="web">${ico('i-touch')} Touch</button><button data-act="wClose">Close</button></div>
-  <div class="wbox"><iframe class="wf" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe><div class="wtip">Loading…</div></div>
+    <button data-act="vFocus" data-target="wurl">URL</button><button data-act="flat" data-p="web">${ico('i-touch')} Touch</button><button data-act="wClose">Close</button></div>
+  <div class="vinput-wrap"><input id="wurl" class="vinput" placeholder="Website or search" inputmode="none" readonly autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Browser address and search"><i class="vcaret" hidden></i></div>
+  <div class="wbox"><iframe class="wf" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+    <div class="wfall" hidden><span>This site may block embedding.</span><a class="wOpen" target="_blank" rel="noopener">Open in new tab ↗</a></div><div class="wtip">Loading…</div></div>
   <div class="wlinks">${[['Wikipedia','https://en.m.wikipedia.org/wiki/Virtual_reality'],['Maps','https://maps.google.com/maps?q=Coimbatore&output=embed'],['OpenStreetMap','https://www.openstreetmap.org/export/embed.html?bbox=76.90,10.98,77.02,11.06&layer=mapnik'],['Hacker News','https://news.ycombinator.com/'],['Example','https://example.com/']]
     .map(([n, u]) => `<button data-act="wGo" data-u="${u}">${n}</button>`).join('')}</div>`, 720, 'webp', 1300);
 web.element.hidden = true;
 const KROWS = ['1234567890', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-const kb = makePanel(`<div class="kout"><span class="ktext"></span><i class="kcar"></i></div>
+const kb = makePanel(`<div class="kout"><span class="ktext"></span><span class="ktarget">No field</span></div>
   ${KROWS.map(r => `<div class="krow">${[...r].map(c => `<button class="key" data-act="key" data-k="${c}">${c}</button>`).join('')}</div>`).join('')}
   <div class="krow"><button class="key" data-act="key" data-k=".">.</button><button class="key" data-act="key" data-k="/">/</button><button class="key wide" data-act="key" data-k=" ">space</button><button class="key" data-act="key" data-k="-">-</button><button class="key" data-act="bksp">⌫</button></div>
-  <div class="krow"><button data-act="kClear">Clear</button><button data-act="kGo" class="kgo">Search / Go</button><button data-act="kYT">Play YT link</button><button data-act="kStock">Stock chart</button><button data-act="kClose">Close</button></div>`, 760, 'kbp', 1350);
+  <div class="krow"><button data-act="kClear">Clear</button><button data-act="kGo" class="kgo">Enter / Go</button><button data-act="notesHere">Notes</button><button data-act="kYT">Play YT link</button><button data-act="kClose">Close</button></div>`, 760, 'kbp', 1350);
 kb.element.hidden = true;
+/* Local-only AR notes: saved on this device, no cookies or backend. */
+const NOTE_KEY = 'skv-notes-v1';
+let noteList = []; try { const x = JSON.parse(localStorage.getItem(NOTE_KEY) || '[]'); if (Array.isArray(x)) noteList = x; } catch {}
+if (!noteList.length) noteList = [{text: '', updated: Date.now()}];
+let noteIdx = 0;
+const notesPanel = makePanel(`
+  <div class="wbar"><b style="font-size:22px;align-self:center;margin-right:auto;padding-left:6px">AR Notes</b>
+    <button data-act="noteNew">New</button><button data-act="notePrev" aria-label="Previous note">‹</button><button data-act="noteNext" aria-label="Next note">›</button>
+    <button data-act="noteDelete">Delete</button><button data-act="notesClose">Close</button></div>
+  <div class="vinput-wrap"><textarea id="noteText" class="vinput" placeholder="Type a note with the virtual keyboard…" inputmode="none" readonly spellcheck="false" aria-label="AR note text"></textarea><i class="vcaret" hidden></i></div>
+  <div class="wbar"><span class="noteMeta"></span><button data-act="vFocus" data-target="noteText">Type here</button><button data-act="noteSave">Save</button></div>`, 760, 'notesp', 1400);
+notesPanel.element.hidden = true;
+function saveNotes(){ try { localStorage.setItem(NOTE_KEY, JSON.stringify(noteList)); } catch {} }
+function showNote(){
+  const n = noteList[noteIdx] || {text: '', updated: Date.now()};
+  q(notesPanel, '#noteText').value = n.text;
+  q(notesPanel, '.noteMeta').textContent = `Note ${noteIdx + 1} / ${noteList.length}`;
+}
+showNote();
 const PLAYLISTS = [['Top Hits', '37i9dQZF1DXcBWIGoYBM5M'], ['Top 50 India', '37i9dQZEVXbLZ52XmnySJg'], ['Top 50 Global', '37i9dQZEVXbMDoHDwVN2tF'], ['Lofi beats', '37i9dQZF1DWWQRwui0ExPn']];
 const sp = makePanel(`
   <div class="wbar"><b style="font-size:22px;align-self:center;margin-right:auto;padding-left:6px">${ico('i-spotify')} Spotify</b><button data-act="flat" data-p="sp">${ico('i-touch')} Touch</button><button data-act="spClose">Close</button></div>
@@ -423,14 +452,56 @@ function stockOverview(){
            {title: 'Forex & gold', symbols: [{s: 'FX_IDC:USDINR', d: 'USD/INR'}, {s: 'FX:EURUSD', d: 'EUR/USD'}, {s: 'TVC:GOLD', d: 'Gold'}, {s: 'TVC:USOIL', d: 'Crude oil'}]}]};
   q(stocks, '.stf').src = 'https://s.tradingview.com/embed-widget/market-overview/?locale=en#' + encodeURIComponent(JSON.stringify(cfg));
 }
-let kText = '';
-const kShow = () => { q(kb, '.ktext').textContent = kText; };
+let kText = '', activeInputEl = null;
+function caretFor(el){ return el && el.parentElement ? el.parentElement.querySelector('.vcaret') : null; }
+function positionCaret(el){
+  const c = caretFor(el); if (!el || !c || c.hidden) return;
+  const cs = getComputedStyle(el), pad = parseFloat(cs.paddingLeft) || 14, line = parseFloat(cs.lineHeight) || 24;
+  const last = (el.value || '').split('\n').pop() || '';
+  const m = document.createElement('span');
+  m.style.cssText = `position:absolute;visibility:hidden;white-space:pre;font:${cs.font};letter-spacing:${cs.letterSpacing}`;
+  m.textContent = last; document.body.appendChild(m);
+  const x = m.getBoundingClientRect().width; m.remove();
+  c.style.left = `${pad + Math.min(x, (el.clientWidth || 0) - 28)}px`;
+  c.style.top = `${(parseFloat(cs.paddingTop) || 12) + (el.tagName === 'TEXTAREA' ? ((el.value || '').split('\n').length - 1) * line : 0)}px`;
+}
+function kShow(){
+  q(kb, '.ktext').textContent = activeInputEl ? activeInputEl.value : kText;
+  if (activeInputEl) positionCaret(activeInputEl);
+}
+function setActiveInput(el){
+  if (activeInputEl && activeInputEl !== el){
+    activeInputEl.classList.remove('vinput-active');
+    const old = caretFor(activeInputEl); if (old) old.hidden = true;
+  }
+  activeInputEl = el || null;
+  if (activeInputEl){
+    activeInputEl.classList.add('vinput-active');
+    const c = caretFor(activeInputEl); if (c) c.hidden = false;
+    positionCaret(activeInputEl);
+  }
+  q(kb, '.ktarget').textContent = activeInputEl && activeInputEl.id === 'noteText' ? 'AR Notes' : activeInputEl ? 'Browser URL' : 'No field';
+  q(kb, '.kgo').textContent = activeInputEl && activeInputEl.id === 'noteText' ? 'Save note' : 'Enter / Go';
+  kShow();
+}
+function typeVirtual(ch){
+  if (activeInputEl){ activeInputEl.value += ch; saveNoteDraft(); }
+  else kText += ch;
+  kShow();
+}
+function saveNoteDraft(){
+  if (activeInputEl && activeInputEl.id === 'noteText' && noteList[noteIdx]){
+    noteList[noteIdx].text = activeInputEl.value; noteList[noteIdx].updated = Date.now(); saveNotes();
+  }
+}
 function front(o, yOff = 0, yaw = 0){ o.element.hidden = false; toggleMenu(false); const d = fwd().applyAxisAngle(UP, yaw); d.y += yOff; place(o, d.normalize(), o.userData.dist); }
-const webHist = [];
+const webHist = []; let webIdx = -1;
 function openWeb(u, push = true){
   if (!/^https?:\/\//i.test(u)) u = /\.[a-z]{2,}(\/|$)/i.test(u) && !/\s/.test(u) ? 'https://' + u : 'https://en.m.wikipedia.org/w/index.php?search=' + encodeURIComponent(u);
-  if (push) webHist.push(u);
-  q(web, '.wf').src = u; q(web, '.wOpen').href = u; toast('Loading… if it stays blank, tap Open in browser');
+  if (push){ webHist.length = webIdx + 1; webHist.push(u); webIdx = webHist.length - 1; }
+  q(web, '#wurl').value = u; q(web, '.wf').src = u;
+  q(web, '.wOpen').href = u; q(web, '.wfall').hidden = false; q(web, '.wtip').hidden = true;
+  toast('If the page stays blank, use Open in new tab');
   if (web.element.hidden) front(web);
 }
 const clock = makePanel(`<div class="clk"><b class="t">--:--</b><span class="d"></span></div>`, 330, 'clockp');
@@ -450,6 +521,7 @@ function layout(){
   place(vid, fwd(), vid.userData.dist);
   place(info, f.clone().applyAxisAngle(UP, -1.3), info.userData.dist);
   place(web, f.clone().applyAxisAngle(UP, -0.7), web.userData.dist);
+  place(notesPanel, f.clone().applyAxisAngle(UP, 0.9), notesPanel.userData.dist);
   place(clock, f.clone().applyAxisAngle(UP, 0.6).add(new THREE.Vector3(0, .22, 0)), clock.userData.dist);
   place(wx, f.clone().applyAxisAngle(UP, 0.6).add(new THREE.Vector3(0, -.2, 0)), wx.userData.dist);
 }
@@ -764,13 +836,14 @@ const acts = {
   closer: () => resizeP(vid, 0.82), farther: () => resizeP(vid, 1.22),
   room: () => setWorld('room'), space: () => setWorld('space'),
   wGo: e => { openWeb(e.dataset.u); },
-  wOpenUrl: () => { const v = $('#wurl').value.trim(); if (!v) return toast('Type a website or a search'); openWeb(v); toggleMenu(false); },
-  wBack: () => { if (webHist.length > 1){ webHist.pop(); openWeb(webHist[webHist.length - 1], false); } else toast('Nothing to go back to'); },
-  wForward: () => { if (webHist.length > 1 && webHist[webHist.length - 2]){ const u = webHist.pop(); openWeb(webHist[webHist.length - 1], false); webHist.push(u); } else toast('Nothing to go forward'); },
+  wOpenUrl: () => { const v = q(web, '#wurl').value.trim(); if (!v) return toast('Type a website or a search'); openWeb(v); },
+  wBack: () => { if (webIdx > 0){ webIdx--; openWeb(webHist[webIdx], false); } else toast('Nothing to go back to'); },
+  wForward: () => { if (webIdx < webHist.length - 1){ webIdx++; openWeb(webHist[webIdx], false); } else toast('Nothing to go forward'); },
   wReload: () => { const f = q(web, '.wf'); if (f.src) f.src = f.src; },
   wHome: () => { openWeb('https://waibhavmehta.dpdns.org/'); },
-  wClose: () => { web.element.hidden = true; },
-  ytHere: () => front(vid), webHere: () => { if (!webHist.length) openWeb('https://en.m.wikipedia.org/wiki/Main_Page'); front(web); },
+  wClose: () => { web.element.hidden = true; if (activeInputEl && activeInputEl.id === 'wurl') setActiveInput(null); },
+  ytHere: () => front(vid),
+  webHere: () => { if (!webHist.length) openWeb('https://en.m.wikipedia.org/wiki/Main_Page'); else front(web); setActiveInput(q(web, '#wurl')); },
   spotify: () => { spInit(); front(sp); toast('First time: press Touch, then tap Spotify\'s play button with your finger'); },
   spToggle: () => spCtl ? spCtl.togglePlay() : toast('Spotify is still loading'),
   spBack: () => spCtl && spCtl.seek(Math.max(0, spPos - 15)), spFwd: () => spCtl && spCtl.seek(spPos + 15),
@@ -780,12 +853,47 @@ const acts = {
   kb: () => front(kb, -.12), wxHere: () => { front(wx); $('#bWx').textContent = 'Hide weather'; },
   worldT: () => setWorld(world === 'room' ? 'space' : 'room'),
   ext: e => { const w = window.open(e.dataset.u, '_blank'); if (!w) toast('Tap that icon with your finger to open it (it leaves Mobile VR)'); },
-  let urlFieldFocused = false;
-function setUrlFocus(f){ urlFieldFocused = f; const i = $('#wurl'); if (f){ i.focus(); i.style.outline = '2px solid var(--acc)'; } else { i.blur(); i.style.outline = ''; } }
-acts.key = e => { const i = $('#wurl'); if (urlFieldFocused){ i.value += e.dataset.k; i.style.outline = '2px solid var(--acc)'; kShow(); } else { kText += e.dataset.k; kShow(); } };
-acts.bksp = () => { const i = $('#wurl'); if (urlFieldFocused){ i.value = i.value.slice(0, -1); } else { kText = kText.slice(0, -1); kShow(); } };
-acts.kClear = () => { const i = $('#wurl'); if (urlFieldFocused){ i.value = ''; } else { kText = ''; kShow(); } };
-acts.kGo = () => { const i = $('#wurl'); if (urlFieldFocused){ if (!i.value.trim()) return toast('Type a website or search'); openWeb(i.value.trim()); toggleMenu(false); urlFieldFocused = false; setUrlFocus(false); } else { if (!kText.trim()) return toast('Type something first'); openWeb(kText.trim()); front(web); } };
+  vFocus: e => {
+    const el = document.getElementById(e.dataset.target); if (!el) return;
+    setActiveInput(el);
+    if (el.id === 'wurl') front(web); else front(notesPanel);
+    front(kb, -.12);
+    toast(`Virtual keyboard: ${el.id === 'wurl' ? 'Browser URL' : 'AR Notes'}`);
+  },
+  key: e => { typeVirtual(e.dataset.k); },
+  bksp: () => {
+    if (activeInputEl){ activeInputEl.value = activeInputEl.value.slice(0, -1); saveNoteDraft(); }
+    else kText = kText.slice(0, -1);
+    kShow();
+  },
+  kClear: () => {
+    if (activeInputEl){ activeInputEl.value = ''; saveNoteDraft(); }
+    else kText = '';
+    kShow();
+  },
+  kGo: () => {
+    if (activeInputEl && activeInputEl.id === 'noteText'){
+      saveNoteDraft(); setActiveInput(null); return toast('Note saved on this device');
+    }
+    const v = (activeInputEl ? activeInputEl.value : kText).trim();
+    if (!v) return toast('Type a website or search');
+    openWeb(v); setActiveInput(null);
+  },
+  kClose: () => { kb.element.hidden = true; setActiveInput(null); },
+  notesHere: () => { front(notesPanel); setActiveInput(q(notesPanel, '#noteText')); front(kb, -.12); },
+  noteNew: () => { noteList.push({text: '', updated: Date.now()}); noteIdx = noteList.length - 1; showNote(); saveNotes(); setActiveInput(q(notesPanel, '#noteText')); toast('New note'); },
+  notePrev: () => { saveNoteDraft(); noteIdx = (noteIdx - 1 + noteList.length) % noteList.length; showNote(); },
+  noteNext: () => { saveNoteDraft(); noteIdx = (noteIdx + 1) % noteList.length; showNote(); },
+  noteSave: () => { saveNoteDraft(); toast('Note saved on this device'); },
+  noteDelete: () => { noteList.splice(noteIdx, 1); if (!noteList.length) noteList.push({text: '', updated: Date.now()}); noteIdx = Math.min(noteIdx, noteList.length - 1); showNote(); saveNotes(); toast('Note deleted'); },
+  notesClose: () => { notesPanel.element.hidden = true; if (activeInputEl && activeInputEl.id === 'noteText') setActiveInput(null); },
+  vrToggle: () => {
+    if (gl.xr.isPresenting){ const s = gl.xr.getSession(); if (s) s.end(); return; }
+    if (!navigator.xr) return toast('No WebXR headset detected. Flat passthrough stays the default; VR is ready when a headset is available.');
+    navigator.xr.isSessionSupported('immersive-vr').then(ok => {
+      if (ok) xrBtn.click(); else toast('No immersive VR headset detected. Flat passthrough stays the default.');
+    }).catch(() => toast('VR check failed here. Flat passthrough stays the default.'));
+  },
   kYT: () => { const id = parseId(kText); if (!id) return toast('Type or paste a YouTube link first'); loadYT(id); front(vid); toast('Tap the video once for sound'); },
   ringClose: () => hideRing(),
   psHere: () => { front(ps); if (!castV.srcObject) toast('Open the cast page on your computer, then Menu → Desktop cast'); },
@@ -1139,7 +1247,7 @@ function handle(dt){
 /* ---------- remember layout (saved on this phone) ---------- */
 const LKEY = 'skv-layout-v1';
 let keepDraw = false; try { keepDraw = localStorage.getItem('skv-keepdraw') === '1'; } catch {}
-const NAMED = {vid, info, clock, wx, web, kb, stocks, sp, ps};
+const NAMED = {vid, info, clock, wx, web, notesPanel, kb, stocks, sp, ps};
 for (const o of panels) if (o !== vid) o.element.insertAdjacentHTML('beforeend', '<div class="pctl"><button data-act="pSmall" aria-label="Smaller">−</button><button data-act="pBig" aria-label="Bigger">+</button></div>');
 let homeYaw = 0;
 const yawOf = v => Math.atan2(-v.x, -v.z);
@@ -1147,7 +1255,7 @@ const rel = v => v.clone().applyAxisAngle(UP, -homeYaw).toArray().map(n => Math.
 const abs = a => new THREE.Vector3().fromArray(a).applyAxisAngle(UP, homeYaw);
 function saveLayout(){
   try {
-    const L = {world, yt: ytId, web: webHist[webHist.length - 1] || '', st: q(stocks, '.stf').getAttribute('src') || '', panels: {}, objs: [], strokes: []};
+    const L = {world, yt: ytId, web: webHist[webIdx] || '', st: q(stocks, '.stf').getAttribute('src') || '', panels: {}, objs: [], strokes: []};
     for (const [k, o] of Object.entries(NAMED)) L.panels[k] = {p: rel(o.position), d: Math.round(o.userData.dist), h: !!o.element.hidden};
     L.objs = objects.map(o => ({k: o.userData.kind, p: rel(o.position), s: +o.scale.x.toFixed(2), r: [+o.rotation.x.toFixed(2), +o.rotation.y.toFixed(2)]}));
     const keyOf = o => Object.keys(NAMED).find(k => NAMED[k] === o);
@@ -1164,7 +1272,7 @@ function restoreLayout(){
     o.userData.dist = v.d || o.userData.dist; o.position.copy(abs(v.p)); o.lookAt(0, 0, 0); o.element.hidden = !!v.h;
   }
   $('#bWx').textContent = wx.element.hidden ? 'Show weather' : 'Hide weather';
-  if (L.web){ webHist.push(L.web); q(web, '.wf').src = L.web; q(web, '.wOpen').href = L.web; }
+  if (L.web){ webHist.push(L.web); webIdx = webHist.length - 1; q(web, '#wurl').value = L.web; q(web, '.wf').src = L.web; q(web, '.wOpen').href = L.web; q(web, '.wfall').hidden = false; q(web, '.wtip').hidden = true; }
   if (L.st && !/NSE|BSE/.test(L.st)) q(stocks, '.stf').src = L.st;
   if (!sp.element.hidden) spInit();
   if (L.yt && L.yt !== ytId) loadYT(L.yt);
@@ -1236,7 +1344,6 @@ function snapshot(){
 let prev = performance.now();
 function loop(now){
   if (!loopOn) return;
-  requestAnimationFrame(loop);
   const dt = Math.min(.1, (now - prev) / 1000); prev = now;
   updCam();
   const before = detectCount;
@@ -1266,8 +1373,8 @@ addEventListener('pointerup', () => { touchTip = null; });
 
 /* ---------- start ---------- */
 let loopOn = false;
-function startLoop(){ if (loopOn) return; loopOn = true; prev = performance.now(); fpsT = prev; frames = 0; requestAnimationFrame(loop); }
-function stopLoop(){ loopOn = false; resetHandTrack(); res = null; }
+function startLoop(){ if (loopOn) return; loopOn = true; prev = performance.now(); fpsT = prev; frames = 0; gl.setAnimationLoop(loop); } // WebXR needs setAnimationLoop
+function stopLoop(){ loopOn = false; gl.setAnimationLoop(null); resetHandTrack(); res = null; }
 
 $('#go').addEventListener('click', async () => {
   const stEl = $('#st'), st = t => stEl.textContent = t;

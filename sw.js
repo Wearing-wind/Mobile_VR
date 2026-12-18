@@ -1,4 +1,4 @@
-const CACHE = 'mobile-vr-v2';
+const CACHE = 'mobile-vr-v3';
 const CACHE_URLS = ['./', './index.html', './cast.html'].map(p => new URL(p, self.location.href).href);
 
 self.addEventListener('install', e => {
