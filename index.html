@@ -1283,10 +1283,10 @@ function handle(dt){
 const LKEY = 'skv-layout-v1';
 /* ---------- session snapshot: custom restore prompt, no browser dialogs ---------- */
 const SESS_KEY = 'mobile_vr_session_v1';
-let sessionOptedOut = false, sessionChoice = null, startReady = false;
+let sessionOptedOut = false, sessionChoice = null, startReady = false, restoring = false;
 function readSession(){ try { return JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); } catch { return null; } }
 function saveSession(){
-  if (sessionOptedOut) return;
+  if (sessionOptedOut || restoring) return;
   try {
     const panels = {};
     for (const [k, o] of Object.entries(NAMED)) panels[k] = !o.element.hidden;
@@ -1295,16 +1295,21 @@ function saveSession(){
 }
 function applySession(){
   const s = readSession(); if (!s) return layout();
-  for (const [k, open] of Object.entries(s.panels || {})){ const o = NAMED[k]; if (o) o.element.hidden = !open; }
-  if (Array.isArray(s.notes) && s.notes.length){ noteList = s.notes; noteIdx = 0; saveNotes(); showNote(); }
-  if (s.web){ webHist.length = 0; openWeb(s.web); }
-  if (s.hud){
-    keepDraw = !!s.hud.keepDraw;
-    try { localStorage.setItem('skv-keepdraw', keepDraw ? '1' : ''); } catch {}
-    const b = $('#bKeep'); if (b) b.textContent = 'Keep drawings: ' + (keepDraw ? 'On' : 'Off');
-  }
-  if (s.world === 'space' || s.world === 'room') setWorld(s.world);
-  if (s.yt && s.yt !== ytId) loadYT(s.yt);
+  restoring = true;
+  try {
+    if (Array.isArray(s.notes) && s.notes.length){ noteList = s.notes; noteIdx = 0; saveNotes(); showNote(); }
+    if (s.web){ webHist.length = 0; openWeb(s.web); }
+    for (const [k, open] of Object.entries(s.panels || {})){ const o = NAMED[k]; if (o) o.element.hidden = !open; }
+    if (s.hud){
+      keepDraw = !!s.hud.keepDraw;
+      try { localStorage.setItem('skv-keepdraw', keepDraw ? '1' : ''); } catch {}
+      const b = $('#bKeep'); if (b) b.textContent = 'Keep drawings: ' + (keepDraw ? 'On' : 'Off');
+    }
+    const w = (s.hud && s.hud.world) || s.world;
+    if (w === 'space' || w === 'room') setWorld(w);
+    if (s.yt && s.yt !== ytId) loadYT(s.yt);
+    saveSession();
+  } finally { restoring = false; }
   toast('Old session restored');
 }
 function chooseSession(yes){
