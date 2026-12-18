@@ -129,6 +129,26 @@ button .ic{margin-right:3px}
 .ytMsg{position:absolute;inset:0;display:grid;place-content:center;gap:8px;padding:18px;text-align:center;background:rgba(5,7,12,.92);color:#dfe6f5;font-size:15px;line-height:1.35}
 .ytMsg[hidden]{display:none}
 .ytMsg a{color:var(--acc);font-weight:700;pointer-events:auto}
+/* PC-only Cast link: explicit styling, hidden on touch/small screens */
+#castPC{display:inline-flex;align-items:center;gap:6px;font:600 14px/1 inherit;color:var(--acc);text-decoration:none;background:rgba(94,224,255,.12);border:1px solid var(--acc);border-radius:999px;min-height:56px;padding:0 16px;cursor:pointer;transition:background .15s,color .15s}
+#castPC:hover{background:rgba(94,224,255,.25);color:#fff}
+#castPC:focus-visible{outline:3px solid var(--acc);outline-offset:3px;background:rgba(94,224,255,.3);color:#fff}
+@media (pointer:coarse){#castPC{display:none}}
+@media (max-width:900px){#castPC{display:none}}
+@media (pointer:fine) and (min-width:901px){#castPC{display:inline-flex}}
+/* touch-friendly scroll containers; backdrops stay non-interactive */
+#menu,#start,.sess-modal,.sess-card{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+#start .hud-card{touch-action:pan-y}
+#hud,#gl,#fx,#hands,#world,#world>div{pointer-events:none}
+#menu,button,a,.panel,.hud-card,.tbar,.sess-card{pointer-events:auto}
+.sess-modal{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.7);pointer-events:none}
+.sess-modal[hidden]{display:none}
+.sess-card{max-width:420px;width:100%;text-align:center;pointer-events:auto}
+.sess-card h2{margin:0 0 8px;font-size:24px}
+.sess-card p{margin:0 0 16px;color:#cdd5ea;font-size:16px}
+.sess-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sess-actions button{min-height:56px;padding:0 18px}
+#sessRestore{background:var(--acc);color:#001018;border-color:var(--acc)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -216,11 +236,22 @@ button .ic{margin-right:3px}
       <li>Good light makes hand tracking much better</li>
     </ul>
     <div class="start-links">
-      <a href="./cast.html" class="btn"><svg class="ic" aria-hidden="true"><use href="#i-game"></use></svg> Cast</a>
+      <a id="castPC" href="./cast.html" class="btn"><svg class="ic" aria-hidden="true"><use href="#i-game"></use></svg> Cast (PC only)</a>
       <span id="installBtn" style="display:none"><button id="installBtnEl" class="btn kgo">Install Mobile VR</button></span>
     </div>
     <button id="go">Start</button>
     <div id="st"></div>
+  </div>
+</div>
+
+<div id="sessModal" class="sess-modal" hidden>
+  <div class="sess-card hud-card" role="dialog" aria-modal="true" aria-labelledby="sessTitle">
+    <h2 id="sessTitle">Old session found</h2>
+    <p>Restore your panels, notes, and browser tab from last time?</p>
+    <div class="sess-actions">
+      <button id="sessRestore" data-act="sessRestore">Restore old session</button>
+      <button id="sessNo" data-act="sessNo">No</button>
+    </div>
   </div>
 </div>
 
@@ -355,7 +386,7 @@ const notesPanel = makePanel(`
   <div class="vinput-wrap"><textarea id="noteText" class="vinput" placeholder="Type a note with the virtual keyboard…" inputmode="none" readonly spellcheck="false" aria-label="AR note text"></textarea><i class="vcaret" hidden></i></div>
   <div class="wbar"><span class="noteMeta"></span><button data-act="vFocus" data-target="noteText">Type here</button><button data-act="noteSave">Save</button></div>`, 760, 'notesp', 1400);
 notesPanel.element.hidden = true;
-function saveNotes(){ try { localStorage.setItem(NOTE_KEY, JSON.stringify(noteList)); } catch {} }
+function saveNotes(){ try { localStorage.setItem(NOTE_KEY, JSON.stringify(noteList)); } catch {} saveSession(); }
 function showNote(){
   const n = noteList[noteIdx] || {text: '', updated: Date.now()};
   q(notesPanel, '#noteText').value = n.text;
@@ -840,10 +871,10 @@ const acts = {
   wBack: () => { if (webIdx > 0){ webIdx--; openWeb(webHist[webIdx], false); } else toast('Nothing to go back to'); },
   wForward: () => { if (webIdx < webHist.length - 1){ webIdx++; openWeb(webHist[webIdx], false); } else toast('Nothing to go forward'); },
   wReload: () => { const f = q(web, '.wf'); if (f.src) f.src = f.src; },
-  wHome: () => { openWeb('https://waibhavmehta.dpdns.org/'); },
+  wHome: () => { openWeb('https://waibhavmehta.com.np'); },
   wClose: () => { web.element.hidden = true; if (activeInputEl && activeInputEl.id === 'wurl') setActiveInput(null); },
   ytHere: () => front(vid),
-  webHere: () => { if (!webHist.length) openWeb('https://en.m.wikipedia.org/wiki/Main_Page'); else front(web); setActiveInput(q(web, '#wurl')); },
+  webHere: () => { if (!webHist.length) openWeb('https://waibhavmehta.com.np'); else front(web); setActiveInput(q(web, '#wurl')); },
   spotify: () => { spInit(); front(sp); toast('First time: press Touch, then tap Spotify\'s play button with your finger'); },
   spToggle: () => spCtl ? spCtl.togglePlay() : toast('Spotify is still loading'),
   spBack: () => spCtl && spCtl.seek(Math.max(0, spPos - 15)), spFwd: () => spCtl && spCtl.seek(spPos + 15),
@@ -927,12 +958,14 @@ const acts = {
   keepDraw: e => { keepDraw = !keepDraw; try { localStorage.setItem('skv-keepdraw', keepDraw ? '1' : ''); } catch {} e.textContent = 'Keep drawings: ' + (keepDraw ? 'On' : 'Off'); },
   penMode: e => { penLine = !penLine; e.innerHTML = ico('i-pen') + (penLine ? ' Line' : ' Free'); toast(penLine ? 'Line: pinch at start, move, let go at end' : 'Free drawing'); },
   undo: () => strokes.pop(), clearDraw: () => { strokes.length = 0; toast('Drawings cleared'); },
-  exitMode: () => setMode('ui')
+  exitMode: () => setMode('ui'),
+  sessRestore: () => chooseSession(true), sessNo: () => chooseSession(false)
 };
 function run(b){
   b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 180);
   const inRing = !!b.closest('#ring');
   const f = acts[b.dataset.act]; f && f(b);
+  if (!b.dataset.act || !/^sess/.test(b.dataset.act)){ sessionOptedOut = false; saveSession(); }
   if (inRing) hideRing();
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) run(b); });
@@ -1011,6 +1044,7 @@ async function loadHands(st){
 }
 let handsPaused = false;
 function track(now){
+  try {
   // Detection is capped (every other frame). Drawing/interaction still runs every frame using the last result.
   if (handsPaused || !hl || cam.readyState < 2 || cam.currentTime === lastT) return;
   if (detectCount % detectEvery !== 0){ detectCount++; return; }
@@ -1057,6 +1091,7 @@ function track(now){
       window.lowLightWarnShown = false;
     }
   } catch {}
+  } catch { /* one bad frame must never stop the render loop */ }
 }
 
 const cur = {x: 0, y: 0, on: false};
@@ -1246,6 +1281,48 @@ function handle(dt){
 
 /* ---------- remember layout (saved on this phone) ---------- */
 const LKEY = 'skv-layout-v1';
+/* ---------- session snapshot: custom restore prompt, no browser dialogs ---------- */
+const SESS_KEY = 'mobile_vr_session_v1';
+let sessionOptedOut = false, sessionChoice = null, startReady = false;
+function readSession(){ try { return JSON.parse(localStorage.getItem(SESS_KEY) || 'null'); } catch { return null; } }
+function saveSession(){
+  if (sessionOptedOut) return;
+  try {
+    const panels = {};
+    for (const [k, o] of Object.entries(NAMED)) panels[k] = !o.element.hidden;
+    localStorage.setItem(SESS_KEY, JSON.stringify({ts: Date.now(), panels, notes: noteList, web: webHist[webIdx] || q(web, '#wurl').value || '', hud: {keepDraw, world}, yt: ytId}));
+  } catch {}
+}
+function applySession(){
+  const s = readSession(); if (!s) return layout();
+  for (const [k, open] of Object.entries(s.panels || {})){ const o = NAMED[k]; if (o) o.element.hidden = !open; }
+  if (Array.isArray(s.notes) && s.notes.length){ noteList = s.notes; noteIdx = 0; saveNotes(); showNote(); }
+  if (s.web){ webHist.length = 0; openWeb(s.web); }
+  if (s.hud){
+    keepDraw = !!s.hud.keepDraw;
+    try { localStorage.setItem('skv-keepdraw', keepDraw ? '1' : ''); } catch {}
+    const b = $('#bKeep'); if (b) b.textContent = 'Keep drawings: ' + (keepDraw ? 'On' : 'Off');
+  }
+  if (s.world === 'space' || s.world === 'room') setWorld(s.world);
+  if (s.yt && s.yt !== ytId) loadYT(s.yt);
+  toast('Old session restored');
+}
+function chooseSession(yes){
+  $('#sessModal').hidden = true;
+  sessionChoice = yes ? 'restore' : 'no';
+  sessionOptedOut = !yes;
+  if (!yes){
+    try { localStorage.removeItem(SESS_KEY); localStorage.removeItem(LKEY); } catch {}
+    if (startReady) layout();
+    setTimeout(() => { sessionOptedOut = false; }, 4000);
+  } else if (startReady) applySession();
+}
+function showSessionPrompt(){
+  if (!readSession()) return false;
+  $('#sessModal').hidden = false;
+  return true;
+}
+const hadSession = showSessionPrompt();
 let keepDraw = false; try { keepDraw = localStorage.getItem('skv-keepdraw') === '1'; } catch {}
 const NAMED = {vid, info, clock, wx, web, notesPanel, kb, stocks, sp, ps};
 for (const o of panels) if (o !== vid) o.element.insertAdjacentHTML('beforeend', '<div class="pctl"><button data-act="pSmall" aria-label="Smaller">−</button><button data-act="pBig" aria-label="Bigger">+</button></div>');
@@ -1262,6 +1339,7 @@ function saveLayout(){
     L.strokes = !keepDraw ? [] : strokes.slice(-80).map(s => s.panel ? {c: s.c, on: keyOf(s.panel), pts: s.pts.map(v => v.toArray().map(n => Math.round(n)))} : {c: s.c, pts: s.pts.map(rel)});
     localStorage.setItem(LKEY, JSON.stringify(L));
   } catch {}
+  saveSession();
 }
 function restoreLayout(){
   homeYaw = yawOf(flatFwd());
@@ -1372,12 +1450,14 @@ addEventListener('pointermove', e => { if (touchTip) touchTip = [e.clientX, e.cl
 addEventListener('pointerup', () => { touchTip = null; });
 
 /* ---------- start ---------- */
-let loopOn = false;
+let loopOn = false, camStarted = false;
 function startLoop(){ if (loopOn) return; loopOn = true; prev = performance.now(); fpsT = prev; frames = 0; gl.setAnimationLoop(loop); } // WebXR needs setAnimationLoop
 function stopLoop(){ loopOn = false; gl.setAnimationLoop(null); resetHandTrack(); res = null; }
 
 $('#go').addEventListener('click', async () => {
   const stEl = $('#st'), st = t => stEl.textContent = t;
+  if (camStarted) return;
+  camStarted = true;
   $('#go').disabled = true;
   try {
     if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')
@@ -1389,25 +1469,30 @@ $('#go').addEventListener('click', async () => {
     const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}});
     cam.srcObject = s; await cam.play();
   } catch {
-    st('Camera blocked. Open this link in a browser that allows camera access, then allow the camera.'); $('#go').disabled = false; return;
+    st('Camera blocked. Open this link in a browser that allows camera access, then allow the camera.'); camStarted = false; $('#go').disabled = false; return;
   }
   st('Loading hand tracking (about 8 MB)…');
   try { await loadHands(st); } catch { toast('Hand tracking failed to load. Finger taps still work'); }
   $('#start').remove();
-  loadYT('aqz-KE-bpKQ'); loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
+  loadYT('HZUCoM_SZUo'); loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
   layout(); startLoop();
   addEventListener('pagehide', saveLayout);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden){ saveLayout(); stopLoop(); }
-    else { resetHandTrack(); startLoop(); }
+    else { if (cam.paused) cam.play().catch(() => {}); resetHandTrack(); startLoop(); }
   });
-  setTimeout(() => { restoreLayout(); setInterval(saveLayout, 3000); }, 450);
+  startReady = true;
+  setTimeout(() => {
+    if (!hadSession) restoreLayout();
+    else if (sessionChoice === 'restore') applySession();
+    setInterval(saveLayout, 3000);
+  }, 450);
   if (!motionOK) toast('Motion is off, so things will not stay put');
 });
 
 /* ---------- PWA ---------- */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js?v=4', { updateViaCache: 'none' }).catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=5', { updateViaCache: 'none' }).catch(() => {});
 }
 </script>
 </body>
