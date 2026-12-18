@@ -1562,7 +1562,7 @@ if (new URLSearchParams(location.search).get('debug') === '1') $('#diagBtn').hid
 
 /* ---------- PWA ---------- */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js?v=6', { updateViaCache: 'none' }).catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=7', { updateViaCache: 'none' }).catch(() => {});
 }
 </script>
 </body>
