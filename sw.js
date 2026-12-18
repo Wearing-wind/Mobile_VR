@@ -1,4 +1,4 @@
-const CACHE = 'mobile-vr-v3';
+const CACHE = 'mobile-vr-v4';
 const CACHE_URLS = ['./', './index.html', './cast.html'].map(p => new URL(p, self.location.href).href);
 
 self.addEventListener('install', e => {
@@ -16,5 +16,15 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   if (!CACHE_URLS.includes(e.request.url)) return;
-  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
+  e.respondWith(
+    fetch(e.request, { cache: 'no-store' })
+      .then(async res => {
+        if (res && res.ok) {
+          const c = await caches.open(CACHE);
+          await c.put(e.request, res.clone());
+        }
+        return res;
+      })
+      .catch(() => caches.match(e.request))
+  );
 });

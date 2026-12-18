@@ -1407,7 +1407,7 @@ $('#go').addEventListener('click', async () => {
 
 /* ---------- PWA ---------- */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=4', { updateViaCache: 'none' }).catch(() => {});
 }
 </script>
 </body>
