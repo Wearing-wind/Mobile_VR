@@ -222,9 +222,11 @@ button .ic{margin-right:3px}
   <button id="shotBtn" class="hudb" data-act="snap" style="left:14px" aria-label="Snapshot"><svg class="ic" aria-hidden="true"><use href="#i-camera"></use></svg></button>
   <button id="sndBtn" class="hudb" data-act="sound" style="left:88px" aria-label="Sound"><svg class="ic" aria-hidden="true"><use href="#i-sound"></use></svg></button>
   <button id="vrBtn" class="hudb" data-act="vrToggle" style="left:162px" aria-label="VR mode" aria-pressed="false">VR</button>
+  <button id="diagBtn" class="hudb" data-act="diag" style="left:236px" aria-label="Runtime status">i</button>
   <div id="shot" hidden><img id="shotImg" alt="Mobile VR snapshot"><p>Long-press the picture to save it to Photos</p>
     <div class="row" style="justify-content:center"><button id="shareB">Share</button><button data-act="shotClose">Close</button></div></div>
 </div>
+<pre id="diagBox" hidden style="position:fixed;left:8px;top:8px;z-index:20;max-width:calc(100% - 16px);margin:0;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.88);color:#5ee0ff;font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none"></pre>
 
 <div id="start">
   <div class="card hud-card">
@@ -959,6 +961,7 @@ const acts = {
   penMode: e => { penLine = !penLine; e.innerHTML = ico('i-pen') + (penLine ? ' Line' : ' Free'); toast(penLine ? 'Line: pinch at start, move, let go at end' : 'Free drawing'); },
   undo: () => strokes.pop(), clearDraw: () => { strokes.length = 0; toast('Drawings cleared'); },
   exitMode: () => setMode('ui'),
+  diag: () => showRuntime(),
   sessRestore: () => chooseSession(true), sessNo: () => chooseSession(false)
 };
 function run(b){
@@ -1024,7 +1027,7 @@ document.addEventListener('pointermove', e => { if (drag && touchDrag) dragTo(e.
 document.addEventListener('pointerup', () => { if (touchDrag){ endDrag(); touchDrag = false; } });
 
 /* ---------- hand tracking ---------- */
-let hl = null, res = null, lastT = -1, frames = 0, fps = 0, fpsT = performance.now();
+let hl = null, res = null, lastT = -1, frames = 0, fps = 0, fpsT = performance.now(), lastHandError = '';
 let lastDetect = 0, detectEvery = 2, detectCount = 0;   // run MediaPipe every other frame
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const PALM = [0, 1, 5, 9, 13, 17];
@@ -1040,7 +1043,12 @@ async function loadHands(st){
   const opts = d => ({baseOptions: {modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d},
     runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minTrackingConfidence: .5});
   try { hl = await HandLandmarker.createFromOptions(files, opts('GPU')); }
-  catch { st('GPU busy, using CPU…'); hl = await HandLandmarker.createFromOptions(files, opts('CPU')); }
+  catch (e) {
+    lastHandError = 'GPU: ' + ((e && e.message) || e);
+    st('GPU busy, using CPU…');
+    try { hl = await HandLandmarker.createFromOptions(files, opts('CPU')); }
+    catch (e2) { lastHandError = 'hands: ' + ((e2 && e2.message) || e2); throw e2; }
+  }
 }
 let handsPaused = false;
 function track(now){
@@ -1074,24 +1082,24 @@ function track(now){
   
   // Show low light HUD if needed
   if (inLowLight && !window.lowLightWarnShown) {
-    q('#chip').textContent = 'Low light, move to a brighter area';
-    q('#chip i').style.background = '#ff5d6c';
+    $('#chip').textContent = 'Low light, move to a brighter area';
+    $('#chip i').style.background = '#ff5d6c';
     window.lowLightWarnShown = true;
   }
   
   // Adjust hand detection confidence based on light conditions
-  const effectiveScore = inLowLight ? HAND_LOWLIGHT_CONF : HAND_SCORE_MIN;
+  effectiveScore = inLowLight ? HAND_LOWLIGHT_CONF : HAND_SCORE_MIN;
   
   try { 
     res = hl.detectForVideo(cam, now); 
     // Restore defaults when light returns
     if (inLowLight && window.lowLightWarnShown && brightness >= HAND_LIGHT_THRESHOLD) {
-      q('#chip').textContent = 'Starting…';
-      q('#chip i').style.background = '#3dff9a';
+      $('#chip').textContent = 'Starting…';
+      $('#chip i').style.background = '#3dff9a';
       window.lowLightWarnShown = false;
     }
-  } catch {}
-  } catch { /* one bad frame must never stop the render loop */ }
+  } catch (e){ res = null; lastHandError = 'detectForVideo: ' + ((e && e.message) || e); }
+  } catch (e){ res = null; lastHandError = 'track: ' + ((e && e.message) || e); }
 }
 
 const cur = {x: 0, y: 0, on: false};
@@ -1143,6 +1151,7 @@ const handTrack = {L: null, R: null}; // {x,y,miss} in normalized frame coords
 const HAND_SCORE_MIN = 0.7, HAND_MIN_SIZE = 0.04, HAND_JUMP = 0.25, HAND_MISS_MAX = 6;
 const HAND_LOWLIGHT_CONF = 0.5;  // reduced confidence in low light
 const HAND_LIGHT_THRESHOLD = 0.2;  // average frame brightness threshold (0-1)
+let effectiveScore = HAND_SCORE_MIN;   // shared with filterHands() in the render loop
 let trackedHands = [];
 function handBox(lm){
   let minX = 1, minY = 1, maxX = 0, maxY = 0;
@@ -1327,7 +1336,7 @@ function showSessionPrompt(){
   $('#sessModal').hidden = false;
   return true;
 }
-const hadSession = showSessionPrompt();
+let hadSession = false;   // prompt is gated until camera/scene init finishes after Start
 let keepDraw = false; try { keepDraw = localStorage.getItem('skv-keepdraw') === '1'; } catch {}
 const NAMED = {vid, info, clock, wx, web, notesPanel, kb, stocks, sp, ps};
 for (const o of panels) if (o !== vid) o.element.insertAdjacentHTML('beforeend', '<div class="pctl"><button data-act="pSmall" aria-label="Smaller">−</button><button data-act="pBig" aria-label="Bigger">+</button></div>');
@@ -1424,9 +1433,11 @@ function snapshot(){
 }
 
 /* ---------- main loop ---------- */
-let prev = performance.now();
+let prev = performance.now(), rafCount = 0;
 function loop(now){
   if (!loopOn) return;
+  rafCount++;
+  try {
   const dt = Math.min(.1, (now - prev) / 1000); prev = now;
   updCam();
   const before = detectCount;
@@ -1447,6 +1458,7 @@ function loop(now){
     $('#dot').classList.toggle('ok', trackedHands.length > 0);
     $('#chipT').textContent = (hl ? (sides ? 'Hands: ' + sides : 'Show your hand') + ` · ${fps} fps` : 'Hands off') + (motionOK && ori ? ' · Motion on' : ' · Motion off');
   }
+  } catch (e){ const m = 'loop: ' + ((e && e.message) || e); if (m !== lastHandError) console.error('[MobileVR] loop error', e); lastHandError = m; }
 }
 /* finger touches also pop balloons */
 let touchTip = null;
@@ -1458,6 +1470,16 @@ addEventListener('pointerup', () => { touchTip = null; });
 let loopOn = false, camStarted = false;
 function startLoop(){ if (loopOn) return; loopOn = true; prev = performance.now(); fpsT = prev; frames = 0; gl.setAnimationLoop(loop); } // WebXR needs setAnimationLoop
 function stopLoop(){ loopOn = false; gl.setAnimationLoop(null); resetHandTrack(); res = null; }
+function runtimeStatus(){
+  return {cam: cam.readyState + '/' + cam.videoWidth, hands: !!hl, err: lastHandError || null, raf: rafCount,
+    panels: panels.filter(o => !o.element.hidden && o.element.style.visibility !== 'hidden').length,
+    world: css.domElement.isConnected, flat: !!flatO};
+}
+function showRuntime(){
+  const s = runtimeStatus(); console.log('[MobileVR status]', s);
+  const b = $('#diagBox'); b.textContent = JSON.stringify(s); b.hidden = false;
+  clearTimeout(showRuntime.t); showRuntime.t = setTimeout(() => { b.hidden = true; }, 6000);
+}
 
 $('#go').addEventListener('click', async () => {
   const stEl = $('#st'), st = t => stEl.textContent = t;
@@ -1487,9 +1509,9 @@ $('#go').addEventListener('click', async () => {
     else { if (cam.paused) cam.play().catch(() => {}); resetHandTrack(); startLoop(); }
   });
   startReady = true;
+  hadSession = showSessionPrompt();
   setTimeout(() => {
     if (!hadSession) restoreLayout();
-    else if (sessionChoice === 'restore') applySession();
     setInterval(saveLayout, 3000);
   }, 450);
   if (!motionOK) toast('Motion is off, so things will not stay put');
@@ -1497,7 +1519,7 @@ $('#go').addEventListener('click', async () => {
 
 /* ---------- PWA ---------- */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js?v=5', { updateViaCache: 'none' }).catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=6', { updateViaCache: 'none' }).catch(() => {});
 }
 </script>
 </body>
