@@ -1315,7 +1315,7 @@ function chooseSession(yes){
     try { localStorage.removeItem(SESS_KEY); localStorage.removeItem(LKEY); } catch {}
     if (startReady) layout();
     setTimeout(() => { sessionOptedOut = false; }, 4000);
-  } else if (startReady) applySession();
+  } else applySession();
 }
 function showSessionPrompt(){
   if (!readSession()) return false;
