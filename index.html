@@ -80,7 +80,9 @@ textarea.vinput{min-height:170px;padding:12px 14px;line-height:1.4}
 #menuBtn{pointer-events:auto;position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;padding:0 26px}
 #menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 82px));background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:16px;display:grid;gap:10px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto}
 #menu[hidden],.tbar[hidden],#ring[hidden],#shot[hidden]{display:none}
-.hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;width:62px;padding:0;font-size:24px;display:grid;place-items:center}
+#dock{pointer-events:auto;position:absolute;left:14px;bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:8px;max-width:calc(100% - 130px);overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;padding:2px;border-radius:22px}
+.hudb{pointer-events:auto;flex:0 0 62px;background:var(--glass);min-height:60px;width:62px;padding:0;font-size:24px;display:grid;place-items:center}
+#diagBtn[hidden]{display:none}
 #shot{pointer-events:auto;position:absolute;inset:0;background:rgba(0,0,0,.88);display:grid;place-content:center;gap:12px;padding:24px;text-align:center;z-index:3}
 #shot img{max-width:84vw;max-height:66vh;border-radius:18px;border:1px solid rgba(255,255,255,.3);-webkit-touch-callout:default}
 #shot p{margin:0;color:#cdd5ea}
@@ -129,6 +131,9 @@ button .ic{margin-right:3px}
 .ytMsg{position:absolute;inset:0;display:grid;place-content:center;gap:8px;padding:18px;text-align:center;background:rgba(5,7,12,.92);color:#dfe6f5;font-size:15px;line-height:1.35}
 .ytMsg[hidden]{display:none}
 .ytMsg a{color:var(--acc);font-weight:700;pointer-events:auto}
+.ytList{max-height:120px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;padding:8px 2px 0;font-size:12px;color:#bfc9dc}
+.ytList[hidden]{display:none}
+.ytList button{min-height:34px;padding:0 10px;font-size:12px;border-radius:999px}
 /* PC-only Cast link: explicit styling, hidden on touch/small screens */
 #castPC{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-size:14px;font-weight:600;line-height:1;color:var(--acc);text-decoration:none;background:rgba(94,224,255,.12);border:1px solid var(--acc);border-radius:999px;min-height:56px;padding:0 16px;cursor:pointer;transition:background .15s,color .15s}
 #castPC:hover{background:rgba(94,224,255,.25);color:#fff}
@@ -205,7 +210,7 @@ button .ic{margin-right:3px}
   <div id="ring" hidden></div>
   <div id="menu" class="hud-card" hidden>
     <h3>Panels</h3>
-    <div class="row"><button data-act="webHere">Browser</button><button data-act="notesHere">AR Notes</button><button data-act="kb">Keyboard</button><button data-act="ytHere">YouTube</button></div>
+    <div class="row"><button data-act="webHere">Browser</button><button data-act="notesHere">AR Notes</button><button data-act="kb">Keyboard</button><button data-act="ytHere">YouTube</button><button data-act="qrScan">QR card</button></div>
     <h3>Play</h3>
     <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">3D object</button><button data-act="stHere">Stocks</button></div>
     <h3>World</h3>
@@ -219,10 +224,12 @@ button .ic{margin-right:3px}
     <div class="row"><button data-act="vrToggle" id="menuVr" aria-pressed="false">VR mode: Off</button><button data-act="close">Close menu</button></div>
   </div>
   <button id="menuBtn" data-act="menu" aria-haspopup="true">Menu</button>
-  <button id="shotBtn" class="hudb" data-act="snap" style="left:14px" aria-label="Snapshot"><svg class="ic" aria-hidden="true"><use href="#i-camera"></use></svg></button>
-  <button id="sndBtn" class="hudb" data-act="sound" style="left:88px" aria-label="Sound"><svg class="ic" aria-hidden="true"><use href="#i-sound"></use></svg></button>
-  <button id="vrBtn" class="hudb" data-act="vrToggle" style="left:162px" aria-label="VR mode" aria-pressed="false">VR</button>
-  <button id="diagBtn" class="hudb" data-act="diag" style="left:236px" aria-label="Runtime status">i</button>
+  <div id="dock">
+    <button id="shotBtn" class="hudb" data-act="snap" aria-label="Snapshot"><svg class="ic" aria-hidden="true"><use href="#i-camera"></use></svg></button>
+    <button id="sndBtn" class="hudb" data-act="sound" aria-label="Sound"><svg class="ic" aria-hidden="true"><use href="#i-sound"></use></svg></button>
+    <button id="vrBtn" class="hudb" data-act="vrToggle" aria-label="VR mode" aria-pressed="false">VR</button>
+    <button id="diagBtn" class="hudb" data-act="diag" aria-label="Runtime status" hidden>i</button>
+  </div>
   <div id="shot" hidden><img id="shotImg" alt="Mobile VR snapshot"><p>Long-press the picture to save it to Photos</p>
     <div class="row" style="justify-content:center"><button id="shareB">Share</button><button data-act="shotClose">Close</button></div></div>
 </div>
@@ -353,14 +360,17 @@ const vid = makePanel(`
   <div class="bar">
     <button data-act="back">−10s</button><button data-act="play" class="playB">Play</button><button data-act="fwd">+10s</button>
     <button data-act="flat" data-p="vid">${ico('i-touch')} Touch</button><button data-act="mute" class="muteB">${ico('i-sound')} Sound on</button><button data-act="closer">Bigger</button><button data-act="farther">Smaller</button>
-  </div>`, 760, '', 1950);
+  </div>
+  <div class="bar"><button data-act="ytPrev">Prev</button><button data-act="ytQueueAdd">+ Queue</button><button data-act="ytNext">Next</button><button data-act="ytHist">History</button></div>
+  <div class="ytList" hidden></div>`, 760, '', 1950);
 const info = makePanel(`
   <h2>Hand controls</h2>
   <p><b>Point</b> your index finger at a button and hold still to click</p>
   <p><b>Pinch</b> thumb + index also clicks</p>
   <p><b>Pinch + hold</b> on a screen to move it, on a 3D object to spin it</p>
   <p><b>Both hands pinching</b>, pull apart to resize</p>
-  <p><b>Open palm, hold still</b> for the menu</p>`, 400, 'info');
+  <p><b>Open palm, hold still</b> for the menu; hold longer to dock panels</p>
+  <p><b>Fist</b> restores docked panels</p>`, 400, 'info');
 const web = makePanel(`
   <div class="wbar"><button data-act="wBack">Back</button><button data-act="wForward">Forward</button><button data-act="wReload">Reload</button><button data-act="wHome">Home</button>
     <button data-act="vFocus" data-target="wurl">URL</button><button data-act="flat" data-p="web">${ico('i-touch')} Touch</button><button data-act="wClose">Close</button></div>
@@ -1013,6 +1023,10 @@ function twoHandScale(span){
   if (drag.kind === 'panel') drag.o.userData.dist = THREE.MathUtils.clamp(drag.d0 / k, 420, 3000);
   else drag.o.scale.setScalar(THREE.MathUtils.clamp(drag.d0 * k, .3, 4));
 }
+function scalePanel2(o, span){
+  if (!scale2 || scale2.o !== o) scale2 = {o, span0: span, d0: o.userData.dist};
+  o.userData.dist = THREE.MathUtils.clamp(scale2.d0 / (span / scale2.span0), 420, 3000);
+}
 /* finger fallback on screens and objects */
 let touchDrag = false;
 document.addEventListener('dblclick', e => { if (e.target.closest('[data-act],input,iframe')) return; const p = e.target.closest('.panel'); if (p) focusToggle(p._obj); });
@@ -1104,7 +1118,10 @@ function track(now){
 
 const cur = {x: 0, y: 0, on: false};
 let pinching = false, hoverEl = null, pend = null;
+const PINCH_IN = .3, PINCH_OUT = .45; let pdSmooth = 1;
 let palmT = 0, palmPos = null, palmLock = false, fistT = 0;
+let palmDockT = 0, palmDockLock = false, docked = [];
+let scale2 = null;
 let dwellEl = null, dwellT = 0, dwellDone = null;
 const dwellNeed = () => hoverEl && hoverEl.classList.contains('key') ? .38 : hoverEl && hoverEl.classList.contains('app') ? .4 : .55;
 function pick(x, y){
@@ -1142,6 +1159,18 @@ function pinchEnd(){
   pinching = false;
   if (pend && !drag && pend.video && performance.now() - pend.t < 350) playTimer = setTimeout(() => acts.play(), 380);
   pend = null; stroke = null; endDrag();
+}
+function dockPanels(){
+  if (docked.length) return;
+  docked = panels.filter(o => !o.element.hidden);
+  docked.forEach(o => o.element.hidden = true);
+  if (drag) endDrag(); pinching = false; pend = null;
+  toast('Panels docked. Make a fist to restore');
+}
+function undockPanels(){
+  if (!docked.length) return;
+  docked.forEach(o => o.element.hidden = false); docked = [];
+  toast('Panels restored');
 }
 /* left/right hands (labels checked on a phone back camera).
    handCfg.pointer = which hand drives the cursor; more roles can be assigned later. */
@@ -1211,23 +1240,25 @@ function handle(dt){
   hands.sort((a, b) => (b.side === handCfg.pointer) - (a.side === handCfg.pointer));
   if (!hands.length){
     if (pinching) pinchEnd(); cur.on = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); sides = '';
+    pdSmooth = 1; scale2 = null; palmDockT = 0; palmDockLock = false;
     if (ringOn){ ringKeep -= dt; if (ringKeep <= 0) hideRing(); }
     for (const o of panels) o.element.classList.remove('aim');
     return [];
   }
   if (showSkel) hands.forEach(P => drawHand(P, dist(P[0], P[9])));
   const P = hands[0], size = dist(P[0], P[9]) || 1, pd = dist(P[4], P[8]) / size;
+  pdSmooth += (pd - pdSmooth) * .35;   // smooth pinch distance so jitter cannot drop a drag
   const ext = (t, p) => dist(P[0], P[t]) > dist(P[0], P[p]) * 1.12;
-  const pointing = ext(8, 6) && !ext(12, 10) && !ext(16, 14) && pd > .42;
+  const pointing = ext(8, 6) && !ext(12, 10) && !ext(16, 14) && pdSmooth > .42;
 
   // cursor: fingertip when pointing, between thumb and index otherwise
   const tx = pointing ? P[8][0] : (P[4][0] + P[8][0]) / 2, ty = pointing ? P[8][1] : (P[4][1] + P[8][1]) / 2;
   if (!cur.on){ cur.x = tx; cur.y = ty; cur.on = true; }
   const k = pinching ? .4 : .55; cur.x += (tx - cur.x) * k; cur.y += (ty - cur.y) * k;
 
-  // pinch (looser than v1 so it catches easier)
-  if (!pinching && pd < .33) pinchStart(size);
-  else if (pinching && pd > .5) pinchEnd();
+  // pinch: separate enter/exit thresholds (hysteresis) plus smoothing
+  if (!pinching && pdSmooth < PINCH_IN) pinchStart(size);
+  else if (pinching && pdSmooth > PINCH_OUT) pinchEnd();
   if (pend && !drag && (dist([cur.x, cur.y], [pend.x, pend.y]) > 18 || performance.now() - pend.t > 250)) startDrag('panel', pend.o, pend.x, pend.y);
   if (pinching && stroke){
     const np = stroke.panel ? onPanel(stroke.panel, cur.x, cur.y) : penPoint(cur.x, cur.y, size);
@@ -1236,12 +1267,16 @@ function handle(dt){
       else { const [lx, ly] = scrOf(strokeWorld(stroke, stroke.pts[stroke.pts.length - 1])); if (Math.hypot(lx - cur.x, ly - cur.y) > 3) stroke.pts.push(np); }
     }
   }
-  if (drag && pinching){
-    const H2 = hands[1];
-    if (H2 && dist(H2[4], H2[8]) / (dist(H2[0], H2[9]) || 1) < .36) twoHandScale(Math.max(30, dist([cur.x, cur.y], [(H2[4][0] + H2[8][0]) / 2, (H2[4][1] + H2[8][1]) / 2])));
-    else drag.span0 = 0;
-    dragTo(cur.x, cur.y);
-  }
+  const H2 = hands[1], h2Pinch = H2 && dist(H2[4], H2[8]) / (dist(H2[0], H2[9]) || 1) < .38;
+  if (pinching && h2Pinch){
+    const span = Math.max(30, dist([cur.x, cur.y], [(H2[4][0] + H2[8][0]) / 2, (H2[4][1] + H2[8][1]) / 2]));
+    if (drag && drag.kind === 'panel') twoHandScale(span);
+    else {
+      const ap = (pend && pend.o) || (drag && drag.o) || panelAt(cur.x, cur.y);
+      if (ap) scalePanel2(ap, span);
+    }
+  } else { drag && (drag.span0 = 0); scale2 = null; }
+  if (drag && pinching) dragTo(cur.x, cur.y);
   if (!pinching) setHover(pick(cur.x, cur.y));
   const over = !pinching && mode === 'ui' && !hoverEl && panelAt(cur.x, cur.y);
   for (const o of panels) o.element.classList.toggle('aim', o === over || (drag && drag.o === o));
@@ -1254,7 +1289,7 @@ function handle(dt){
 
   // fist (all four fingers curled) closes the app ring and the settings menu
   const isFist = Q => [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => dist(Q[0], Q[t]) < dist(Q[0], Q[p]) * 1.0);
-  if (hands.some(isFist)){ fistT += dt; if (fistT > .25 && (ringOn || !menu.hidden)){ hideRing(); toggleMenu(false); fistT = -1; } } else fistT = 0;
+  if (hands.some(isFist)){ fistT += dt; if (fistT > .25 && (ringOn || !menu.hidden || docked.length)){ undockPanels(); hideRing(); toggleMenu(false); fistT = -1; } } else fistT = 0;
   // open palm (either hand) held still -> app ring around that hand
   const isOpen = Q => { const sz = dist(Q[0], Q[9]) || 1, e2 = (t, p) => dist(Q[0], Q[t]) > dist(Q[0], Q[p]) * 1.12;
     return dist(Q[4], Q[8]) / sz > .6 && [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => e2(t, p)); };
@@ -1516,6 +1551,9 @@ $('#go').addEventListener('click', async () => {
   }, 450);
   if (!motionOK) toast('Motion is off, so things will not stay put');
 });
+
+/* ---------- debug (opt-in) ---------- */
+if (new URLSearchParams(location.search).get('debug') === '1') $('#diagBtn').hidden = false;
 
 /* ---------- PWA ---------- */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
