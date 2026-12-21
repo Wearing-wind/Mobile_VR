@@ -1,5 +1,5 @@
 /* Mobile VR — HUD chrome: menu sheet, palm launcher ring, action registry. */
-import {$, ico, S} from './state.js?v=12';
+import {$, ico, S} from './state.js?v=13';
 
 export const acts = {};   // every module registers its actions here
 export const menu = $('#menu');
@@ -34,7 +34,7 @@ const APPS = [
   ['Spotify', ico('i-spotify'), '#1db954', 'spotify'], ['Maps', ico('i-pin'), '#34a853', 'maps'],
   ['Keyboard', ico('i-keyboard'), '#8a92a8', 'kb'], ['Draw', ico('i-pen'), '#ff4f9a', 'draw'],
   ['Pop game', ico('i-game'), '#ffb020', 'game'], ['3D', ico('i-cube'), '#14b8d6', 'obj'],
-  ['Space', ico('i-star'), '#8b6bff', 'worldT'], ['Weather', ico('i-sun'), '#f5a623', 'wxHere'],
+  ['Space', ico('i-star'), '#8b6bff', 'worldT'], ['My 360', ico('i-cube'), '#2dd4bf', 'pano360'], ['Weather', ico('i-sun'), '#f5a623', 'wxHere'],
   ['Instagram', ico('i-at'), '#d62976', 'ext', 'https://instagram.com'],
   ['X', 'X', '#3a3f4d', 'ext', 'https://x.com'],
   ['Stocks', ico('i-chart'), '#0f9d58', 'stHere'], ['Netflix', 'N', '#c11119', 'ext', 'https://www.netflix.com'],

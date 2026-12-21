@@ -1,15 +1,16 @@
 /* Mobile VR — app lifecycle: start flow, camera passthrough, main loop,
    session restore modal, layout persistence, PWA install, service worker. */
-import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP} from './state.js?v=12';
-import {acts, run, toggleMenu, showRing} from './ui.js?v=12';
-import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=12';
-import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=12';
-import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=12';
-import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=12';
-import {tickGlass} from './glass.js?v=12';
+import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP} from './state.js?v=13';
+import {acts, run, toggleMenu, showRing} from './ui.js?v=13';
+import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=13';
+import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=13';
+import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=13';
+import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=13';
+import {drawPano, loadSavedPano} from './pano360.js?v=13';
+import {tickGlass} from './glass.js?v=13';
 import * as THREE from 'three';
-import {objAt} from './raycast.js?v=12';
-import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=12';
+import {objAt} from './raycast.js?v=13';
+import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=13';
 
 /* window chrome for every panel except the video (which has the transport bar) */
 for (const o of S.panels){
@@ -189,6 +190,7 @@ function loop(now){
     if (S.touchTip) tips.push(S.touchTip);
     updGame(dt, tips); animObjects(dt, now / 1000);
     if (S.world === 'space') drawEnv();
+    else if (S.world === '360') drawPano();
     drawFx(dt);
     // Skip 3D/CSS rendering work for hidden/off-screen panels.
     for (const o of S.panels){ o.visible = panelVisible(o); }
@@ -248,6 +250,7 @@ $('#go').addEventListener('click', async () => {
     else { if (cam.paused) cam.play().catch(() => {}); resetHandTrack(); startLoop(); }
   });
   startReady = true;
+  loadSavedPano();
   hadSession = showSessionPrompt();
   setTimeout(() => {
     if (!hadSession) restoreLayout();
@@ -279,4 +282,4 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 if (new URLSearchParams(location.search).get('debug') === '1') $('#diagBtn').hidden = false;
 window.__MVR_BOOTED = true;   // all listeners attached; the inline boot guard stands down
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js?v=12', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=13', {updateViaCache: 'none'}).catch(() => {});

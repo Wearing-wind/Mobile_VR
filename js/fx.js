@@ -1,11 +1,11 @@
 /* Mobile VR — world/3D layer: space environment, 3D objects, air drawing,
    pop game, weather, clock, snapshot. */
 import * as THREE from 'three';
-import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, dst, focal, toast} from './state.js?v=12';
-import {acts, toggleMenu, hideRing} from './ui.js?v=12';
-import {onPanel} from './raycast.js?v=12';
-import {q, NAMED, makePanel} from './panels.js?v=12';
-import {tickGlass} from './glass.js?v=12';
+import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, dst, focal, toast} from './state.js?v=13';
+import {acts, toggleMenu, hideRing} from './ui.js?v=13';
+import {onPanel} from './raycast.js?v=13';
+import {q, NAMED, makePanel} from './panels.js?v=13';
+import {tickGlass} from './glass.js?v=13';
 
 
 /* ---------- fireflies: living ambience, tinted by time of day ---------- */
@@ -58,8 +58,9 @@ export function drawEnv(){
   ex.globalAlpha = 1;
 }
 export function setWorld(m){
-  S.world = m; cam.style.opacity = m === 'room' ? 1 : 0; env.style.display = m === 'space' ? 'block' : 'none';
+  S.world = m; cam.style.opacity = m === 'room' ? 1 : 0; env.style.display = m === 'room' ? 'none' : 'block';
   $('#bRoom').classList.toggle('sel', m === 'room'); $('#bSpace').classList.toggle('sel', m === 'space');
+  const bp = $('#bPano'); if (bp) bp.classList.toggle('sel', m === '360');
 }
 
 /* ---------- 3D objects ---------- */
