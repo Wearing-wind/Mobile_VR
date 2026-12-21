@@ -4,8 +4,8 @@
    specular sheen that drifts across the surface, and edge chromatic fringe.
    One shared ShaderMaterial, N quads — trivially cheap on a phone. */
 import * as THREE from 'three';
-import {S, glScene, camera} from './state.js?v=19';
-import {panelVisible} from './panels.js?v=19';
+import {S, glScene, camera} from './state.js?v=20';
+import {panelVisible} from './panels.js?v=20';
 
 const VERT = `
 varying vec2 vUv;
@@ -60,6 +60,11 @@ const mat = new THREE.ShaderMaterial({
 });
 
 const slabs = new Map();   // CSS3DObject -> {mesh, w, h}
+let glassOn = true;
+export function setGlassEnabled(v){
+  glassOn = v;
+  for (const s of slabs.values()) s.mesh.visible = v;
+}
 
 function slabFor(o){
   let s = slabs.get(o);

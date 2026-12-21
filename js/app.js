@@ -1,19 +1,21 @@
 /* Mobile VR — app lifecycle: start flow, camera passthrough, main loop,
    session restore modal, layout persistence, PWA install, service worker. */
-import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP, setCamTrack} from './state.js?v=19';
-import {acts, run, toggleMenu, showRing} from './ui.js?v=19';
-import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=19';
-import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=19';
-import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=19';
-import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=19';
-import {drawPano, loadSavedPano} from './pano360.js?v=19';
-import {tickPanels} from './panels.js?v=19';
-import {dualLens} from './dual.js?v=19';
-import {ambienceRestore} from './ambience.js?v=19';
-import {tickGlass} from './glass.js?v=19';
+import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP, setCamTrack} from './state.js?v=20';
+import {acts, run, toggleMenu, showRing} from './ui.js?v=20';
+import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=20';
+import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=20';
+import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=20';
+import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=20';
+import {drawPano, loadSavedPano} from './pano360.js?v=20';
+import {tickPanels} from './panels.js?v=20';
+import {setGlassEnabled} from './glass.js?v=20';
+import {setAmbience3d} from './fx.js?v=20';
+import {dualLens} from './dual.js?v=20';
+import {ambienceRestore} from './ambience.js?v=20';
+import {tickGlass} from './glass.js?v=20';
 import * as THREE from 'three';
-import {objAt} from './raycast.js?v=19';
-import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=19';
+import {objAt} from './raycast.js?v=20';
+import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=20';
 
 /* window chrome for every panel except the video (which has the transport bar) */
 for (const o of S.panels){
@@ -168,7 +170,7 @@ function restoreLayout(){
 }
 
 /* ---------- diagnostics (gated behind ?debug=1) ---------- */
-let rafCount = 0, loopOn = false;
+let rafCount = 0, loopOn = false, perfWin = [], perfStep = 0;
 function runtimeStatus(){
   const hs = handsStatus();
   return {cam: cam.readyState + '/' + cam.videoWidth, hands: hs.hl, err: hs.err, gesture: S.gesture,
@@ -203,6 +205,18 @@ function loop(now){
     gl.render(glScene, camera); if (!getFlat()) css.render(scene, camera);
     S.frames++;
     if (now - fpsT > 1000){
+      // adaptive quality: sustained slow fps degrades gracefully, one step per 6s, never back up
+      if (S.quality !== 'low'){
+        const f = S.frames;
+        perfWin = perfWin.concat([f]).slice(-6);
+        if (perfWin.length === 6 && perfWin.every(x => x < 24)){
+          perfStep++;
+          if (perfStep === 1){ setAmbience3d(false); toast('Performance mode: ambience paused'); }
+          else if (perfStep === 2){ setGlassEnabled(false); toast('Performance mode: glass rims paused'); }
+          else if (perfStep === 3){ S.quality = 'low'; gl.setPixelRatio(1); toast('Performance mode: resolution lowered'); }
+          perfWin = [];
+        }
+      }
       S.fps = S.frames; S.frames = 0; fpsT = now;
       const hs = handsStatus();
       $('#dot').classList.toggle('ok', S.sides !== '');
@@ -325,4 +339,4 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 if (new URLSearchParams(location.search).get('debug') === '1') $('#diagBtn').hidden = false;
 window.__MVR_BOOTED = true;   // all listeners attached; the inline boot guard stands down
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js?v=19', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=20', {updateViaCache: 'none'}).catch(() => {});

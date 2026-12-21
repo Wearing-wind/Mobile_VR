@@ -2,8 +2,8 @@
    touch-flat mode, and iframe pause/unmount so hidden panels never starve
    the camera/gesture FPS. */
 import * as THREE from 'three';
-import {CSS3DObject, $, S, UP, scene, css, fwd, flatFwd, place, rayDir, scrOf, toast} from './state.js?v=19';
-import {toggleMenu, hideRing, acts} from './ui.js?v=19';
+import {CSS3DObject, $, S, UP, scene, css, fwd, flatFwd, place, rayDir, scrOf, toast} from './state.js?v=20';
+import {toggleMenu, hideRing, acts} from './ui.js?v=20';
 
 export const q = (o, s) => o.element.querySelector(s);
 export const NAMED = S.NAMED;

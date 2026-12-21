@@ -1,11 +1,11 @@
 /* Mobile VR — world/3D layer: space environment, 3D objects, air drawing,
    pop game, weather, clock, snapshot. */
 import * as THREE from 'three';
-import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, fwd, place, dst, focal, toast} from './state.js?v=19';
-import {acts, toggleMenu, hideRing} from './ui.js?v=19';
-import {onPanel} from './raycast.js?v=19';
-import {q, NAMED, makePanel, getFlat, front, hidePanel, showPanel, panelVisible, layout} from './panels.js?v=19';
-import {tickGlass} from './glass.js?v=19';
+import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, fwd, place, dst, focal, toast} from './state.js?v=20';
+import {acts, toggleMenu, hideRing} from './ui.js?v=20';
+import {onPanel} from './raycast.js?v=20';
+import {q, NAMED, makePanel, getFlat, front, hidePanel, showPanel, panelVisible, layout} from './panels.js?v=20';
+import {tickGlass} from './glass.js?v=20';
 
 
 /* ---------- fireflies: living ambience, tinted by time of day ---------- */
@@ -21,7 +21,9 @@ const fMat = new THREE.PointsMaterial({
   color: hrNow >= 6 && hrNow < 17 ? 0x9fe9ff : hrNow < 20 ? 0xffd27a : 0x6fb6ff,
   size: 7, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
 });
-glScene.add(new THREE.Points(fGeo, fMat));
+const fliesPts = new THREE.Points(fGeo, fMat);
+glScene.add(fliesPts);
+export function setAmbience3d(v){ fliesPts.visible = v; }
 export function tickFlies(t){
   for (let i = 0; i < FLN; i++){
     const a = fSeed[i];
