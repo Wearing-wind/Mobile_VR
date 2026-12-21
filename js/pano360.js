@@ -1,8 +1,8 @@
 /* Mobile VR — "My 360": equirect panorama world (photo or video), drawn strip-by-strip
    through the same gyro-driven camera the panels use, persisted in IndexedDB. */
-import {S, $, cam, camera, rayDir, env, toast} from './state.js?v=21';
-import {setWorld} from './fx.js?v=21';
-import {acts, blip} from './ui.js?v=21';
+import {S, $, cam, camera, rayDir, env, toast} from './state.js?v=22';
+import {setWorld} from './fx.js?v=22';
+import {acts, blip} from './ui.js?v=22';
 
 let src = null;            // Image | HTMLVideoElement
 let media = null;          // 'photo' | 'video'
@@ -15,6 +15,21 @@ function db(){
     r.onupgradeneeded = () => r.result.createObjectStore('main');
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
+}
+export async function saveKV(key, blob){
+  try{ const d = await db(); await new Promise((res, rej) => {
+    const tx = d.transaction('main', 'readwrite');
+    tx.objectStore('main').put(blob, key); tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+  }); }catch{}
+}
+export async function getKV(key){
+  try{
+    const d = await db();
+    return await new Promise(res => {
+      const r = d.transaction('main').objectStore('main').get(key);
+      r.onsuccess = () => res(r.result || null); r.onerror = () => res(null);
+    });
+  } catch { return null; }
 }
 export async function savePanoBlob(blob){
   try{ const d = await db(); await new Promise((res, rej) => {

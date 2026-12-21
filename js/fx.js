@@ -1,11 +1,12 @@
 /* Mobile VR — world/3D layer: space environment, 3D objects, air drawing,
    pop game, weather, clock, snapshot. */
 import * as THREE from 'three';
-import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, fwd, place, dst, focal, toast} from './state.js?v=21';
-import {acts, toggleMenu, hideRing, blip} from './ui.js?v=21';
-import {onPanel} from './raycast.js?v=21';
-import {q, NAMED, makePanel, getFlat, front, hidePanel, showPanel, panelVisible, layout} from './panels.js?v=21';
-import {tickGlass} from './glass.js?v=21';
+import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, fwd, place, dst, focal, toast} from './state.js?v=22';
+import {acts, toggleMenu, hideRing, blip} from './ui.js?v=22';
+import {saveKV, getKV} from './pano360.js?v=22';
+import {onPanel} from './raycast.js?v=22';
+import {q, NAMED, makePanel, getFlat, front, hidePanel, showPanel, panelVisible, layout} from './panels.js?v=22';
+import {tickGlass} from './glass.js?v=22';
 
 
 /* ---------- fireflies: living ambience, tinted by time of day ---------- */
@@ -301,18 +302,7 @@ function snapshot(){
 }
 
 /* ---------- photo frame: any photo becomes a floating 3D picture ---------- */
-export function photo3d(){
-  let inp = document.getElementById('photoFile');
-  if (!inp){
-    inp = document.createElement('input');
-    inp.type = 'file'; inp.id = 'photoFile'; inp.accept = 'image/*'; inp.style.display = 'none';
-    document.body.appendChild(inp);
-    inp.onchange = () => {
-      const file = inp.files && inp.files[0]; inp.value = '';
-      if (!file) return;
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
+function buildPhotoFrame(img){
         const tex = new THREE.Texture(img);
         tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true;
         const H = 260, W = H * (img.naturalWidth / img.naturalHeight);
@@ -325,6 +315,32 @@ export function photo3d(){
         const n = S.objects.length, dir = rayDir(S.W / 2, S.H / 2).applyAxisAngle(UP, ((n % 3) - 1) * .12);
         g.position.copy(dir.normalize()).multiplyScalar(850);
         glScene.add(g); S.objects.push(g);
+        return g;
+}
+export async function restorePhoto(){
+  try{
+    const blob = await getKV('photoframe');
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => { buildPhotoFrame(img); URL.revokeObjectURL(url); };
+    img.src = url;
+  } catch {}
+}
+export function photo3d(){
+  let inp = document.getElementById('photoFile');
+  if (!inp){
+    inp = document.createElement('input');
+    inp.type = 'file'; inp.id = 'photoFile'; inp.accept = 'image/*'; inp.style.display = 'none';
+    document.body.appendChild(inp);
+    inp.onchange = () => {
+      const file = inp.files && inp.files[0]; inp.value = '';
+      if (!file) return;
+      saveKV('photoframe', file);
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        buildPhotoFrame(img);
         URL.revokeObjectURL(url);
         toast('Photo placed in your room. Pinch + hold to move it');
         blip(760, .1);
