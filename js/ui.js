@@ -1,5 +1,5 @@
 /* Mobile VR — HUD chrome: menu sheet, palm launcher ring, action registry. */
-import {$, ico, S} from './state.js?v=25';
+import {$, ico, S} from './state.js?v=26';
 
 export const acts = {};   // every module registers its actions here
 export const menu = $('#menu');

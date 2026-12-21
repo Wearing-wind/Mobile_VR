@@ -245,3 +245,8 @@ button.flash{background-image:none;box-shadow:0 0 18px rgba(94,224,255,.6)}
 /* idle HUD dimming (Quest-style): chrome fades back when your hands go quiet */
 #dock,#menuBtn,#chip{transition:opacity 1.2s}
 .hud-dim #dock,.hud-dim #menuBtn,.hud-dim #chip{opacity:.3}
+
+/* 360 gallery modal */
+.pgList{display:grid;gap:8px;max-height:46vh;overflow-y:auto;margin-bottom:14px}
+.pgItem{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:56px;border-radius:14px}
+.pgItem span{color:#8f9ab5;font-size:12px}

@@ -1,10 +1,12 @@
 /* Mobile VR — "My 360": equirect panorama world (photo or video), drawn strip-by-strip
    through the same gyro-driven camera the panels use, persisted in IndexedDB. */
-import {S, $, cam, camera, rayDir, env, toast} from './state.js?v=25';
-import {setWorld} from './fx.js?v=25';
-import {acts, blip} from './ui.js?v=25';
+import {S, $, cam, camera, rayDir, env, toast} from './state.js?v=26';
+import {mediaList, mediaUpload} from './cloud.js?v=26';
+import {setWorld} from './fx.js?v=26';
+import {acts, blip} from './ui.js?v=26';
 
 let src = null;            // Image | HTMLVideoElement
+let lastFile = null;       // for optional gallery upload
 let media = null;          // 'photo' | 'video'
 let ready = false;
 
@@ -70,6 +72,42 @@ function applyBlob(blob, silent){
     img.src = url;
   }
 }
+/* gallery: pick 360 media already uploaded to your server, or push the local file up */
+export async function panoGallery(){
+  let m = document.getElementById('panoGallery');
+  if (!m){
+    m = document.createElement('div');
+    m.id = 'panoGallery'; m.hidden = true;
+    m.innerHTML = `<div class="tune-card hud-card"><h2>360 gallery</h2><div id="pgList" class="pgList"></div>
+      <div class="row"><button id="pgUpload">Upload current file</button><button id="pgClose">Close</button></div></div>`;
+    document.body.appendChild(m);
+  }
+  m.hidden = false;
+  const list = m.querySelector('#pgList');
+  list.innerHTML = 'Loading…';
+  const items = await mediaList();
+  list.innerHTML = items.length ? items.map(i =>
+    `<button class="pgItem" data-url="${i.url}" data-name="${i.name}">${i.name} <span>${(i.size / 1048576).toFixed(1)} MB</span></button>`).join('')
+    : '<p class="sub">Nothing uploaded yet. Open a 360 file, then tap “Upload current file”.</p>';
+  list.querySelectorAll('.pgItem').forEach(b => b.onclick = async () => {
+    m.hidden = true;
+    toast('Fetching ' + b.dataset.name + '…');
+    try{
+      const blob = await (await fetch(b.dataset.url)).blob();
+      applyBlob(blob);
+    } catch { toast('Could not fetch that file'); }
+  });
+  m.querySelector('#pgClose').onclick = () => { m.hidden = true; };
+  m.querySelector('#pgUpload').onclick = async () => {
+    if (!lastFile){ toast('Open a 360 file first'); return; }
+    toast('Uploading ' + lastFile.name + '…');
+    try{
+      const r = await mediaUpload(lastFile.name, lastFile);
+      if (r && r.ok){ toast('Uploaded to your gallery'); blip(920, .1); panoGallery(); }
+      else toast('Upload failed');
+    } catch { toast('Upload failed — file too big or backend offline'); }
+  };
+}
 export function pickPano(){
   let inp = document.getElementById('panoFile');
   if (!inp){
@@ -78,6 +116,7 @@ export function pickPano(){
     document.body.appendChild(inp);
     inp.onchange = () => {
       const f = inp.files && inp.files[0]; if (!f) return;
+      lastFile = f;
       applyBlob(f); savePanoBlob(f); inp.value = '';
     };
   }
@@ -132,6 +171,7 @@ if (new URLSearchParams(location.search).has('debug'))
   window.__MVR_PANO = {applyBlob, drawPano, state: () => ({ready, media})};
 Object.assign(acts, {
   pano360: () => ready ? setWorld('360') : pickPano(),
+  panoGallery,
   panoPick: () => pickPano(),
   panoClear: () => clearPano(),
   panoReplay: () => { if (media === 'video' && src){ src.currentTime = 0; src.play().catch(() => {}); } }

@@ -2,8 +2,8 @@
    Backs up and restores your whole room state (panel layout, notes, gesture
    tuning, ring usage, YouTube queue/history, game best) so nothing is lost
    when you clear browser data or switch phones. Auto-backs-up quietly. */
-import {S, $, toast} from './state.js?v=25';
-import {acts, blip} from './ui.js?v=25';
+import {S, $, toast} from './state.js?v=26';
+import {acts, blip} from './ui.js?v=26';
 
 const KEYS = ['skv-layout-v1', 'skv-notes-v1', 'skv-tune-v1', 'skv-appuse-v1',
   'mobile_vr_yt_queue', 'mobile_vr_yt_hist', 'mobile_vr_yt_auto', 'mobile_vr_yt_loop',
@@ -88,3 +88,17 @@ Object.assign(acts, {
   cloudSave: () => cloudSave(false),
   cloudLoad: () => cloudLoad()
 });
+
+/* ---------- media library (server-backed My 360 gallery) ---------- */
+export async function mediaList(){
+  try { return (await jfetch('/media')).items || []; } catch { return []; }
+}
+export async function mediaUpload(name, blob, onProgress){
+  const b64 = await new Promise(res => {
+    const fr = new FileReader();
+    fr.onload = () => res(fr.result.split(',')[1]);
+    fr.readAsDataURL(blob);
+  });
+  return jfetch('/media', {method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({name, type: blob.type, data: b64})});
+}
