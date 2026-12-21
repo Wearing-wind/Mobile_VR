@@ -219,3 +219,10 @@ button.flash{background-image:none;box-shadow:0 0 18px rgba(94,224,255,.6)}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 26px rgba(0,0,0,.4);
   color:#cfe0ff;font-size:13px;font-weight:600;padding:8px 16px;animation:panelIn .4s cubic-bezier(.3,1.4,.4,1) both}
 #dockChip[hidden]{display:none}
+
+/* first-run coach marks */
+#coach{position:absolute;inset:0;z-index:8;display:grid;place-items:end center;padding:0 18px max(110px,calc(env(safe-area-inset-bottom) + 100px));pointer-events:none}
+#coach .coach-card{pointer-events:auto;max-width:420px;text-align:left;animation:panelIn .5s cubic-bezier(.3,1.4,.4,1) both}
+#coach b{font-size:19px}
+#coach p{margin:8px 0 14px;color:#c3cce0;font-size:15px;line-height:1.45}
+#coach[hidden]{display:none}

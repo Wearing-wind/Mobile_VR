@@ -1,5 +1,5 @@
 /* Mobile VR — HUD chrome: menu sheet, palm launcher ring, action registry. */
-import {$, ico, S} from './state.js?v=16';
+import {$, ico, S} from './state.js?v=17';
 
 export const acts = {};   // every module registers its actions here
 export const menu = $('#menu');
@@ -88,6 +88,7 @@ rebuildRing();
 let ringOn = false, ringKeep = 0, ringX = 0, ringY = 0;
 export const ringVisible = () => ringOn;
 export function showRing(x, y){
+  const c = document.getElementById('coach'); if (c && !c.hidden) c.hidden = true;
   blip(720);
   ringOn = true; ringKeep = 3.5; ringX = x; ringY = y;
   ringEl.hidden = false; ringEl.classList.remove('out'); void ringEl.offsetWidth; ringEl.classList.add('in');

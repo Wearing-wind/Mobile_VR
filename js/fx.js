@@ -1,11 +1,11 @@
 /* Mobile VR — world/3D layer: space environment, 3D objects, air drawing,
    pop game, weather, clock, snapshot. */
 import * as THREE from 'three';
-import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, dst, focal, toast} from './state.js?v=16';
-import {acts, toggleMenu, hideRing} from './ui.js?v=16';
-import {onPanel} from './raycast.js?v=16';
-import {q, NAMED, makePanel, getFlat} from './panels.js?v=16';
-import {tickGlass} from './glass.js?v=16';
+import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, dst, focal, toast} from './state.js?v=17';
+import {acts, toggleMenu, hideRing} from './ui.js?v=17';
+import {onPanel} from './raycast.js?v=17';
+import {q, NAMED, makePanel, getFlat} from './panels.js?v=17';
+import {tickGlass} from './glass.js?v=17';
 
 
 /* ---------- fireflies: living ambience, tinted by time of day ---------- */
@@ -135,11 +135,15 @@ function strokeWorld(s, v){ return s.panel ? s.panel.localToWorld(v.clone()) : v
 export function drawFx(dt){
   fxg.clearRect(0, 0, S.W, S.H);
   if (S.world === 'room' && !getFlat?.()){
-    // cinematic passthrough grade: warm key light + vignette, breathing slowly
+    // cinematic passthrough grade: key light tinted by time of day + vignette, breathing slowly
     const t = performance.now() / 1000, breathe = .5 + .5 * Math.sin(t * .13);
+    const hr = new Date().getHours();
+    // morning 6-10 cool gold · day 10-16 neutral warm · golden 16-20 amber · night deep blue
+    const KC = hr < 6 ? [96, 130, 220] : hr < 10 ? [255, 205, 130] : hr < 16 ? [255, 196, 128] : hr < 20 ? [255, 158, 84] : [110, 140, 230];
+    const KI = hr < 6 ? .05 : hr < 10 ? .06 : hr < 16 ? .055 : hr < 20 ? .085 : .05;
     const warm = fxg.createRadialGradient(S.W * .22, -S.H * .1, 0, S.W * .22, -S.H * .1, Math.max(S.W, S.H) * .95);
-    warm.addColorStop(0, `rgba(255,178,102,${.055 + .02 * breathe})`);
-    warm.addColorStop(1, 'rgba(255,178,102,0)');
+    warm.addColorStop(0, `rgba(${KC[0]},${KC[1]},${KC[2]},${KI + .02 * breathe})`);
+    warm.addColorStop(1, `rgba(${KC[0]},${KC[1]},${KC[2]},0)`);
     fxg.fillStyle = warm; fxg.fillRect(0, 0, S.W, S.H);
     const vig = fxg.createRadialGradient(S.W / 2, S.H / 2, Math.min(S.W, S.H) * .42, S.W / 2, S.H / 2, Math.max(S.W, S.H) * .78);
     vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(2,4,10,.30)');

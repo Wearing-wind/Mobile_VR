@@ -1,17 +1,18 @@
 /* Mobile VR — app lifecycle: start flow, camera passthrough, main loop,
    session restore modal, layout persistence, PWA install, service worker. */
-import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP, setCamTrack} from './state.js?v=16';
-import {acts, run, toggleMenu, showRing} from './ui.js?v=16';
-import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=16';
-import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=16';
-import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=16';
-import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=16';
-import {drawPano, loadSavedPano} from './pano360.js?v=16';
-import {dualLens} from './dual.js?v=16';
-import {tickGlass} from './glass.js?v=16';
+import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP, setCamTrack} from './state.js?v=17';
+import {acts, run, toggleMenu, showRing} from './ui.js?v=17';
+import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=17';
+import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=17';
+import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=17';
+import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=17';
+import {drawPano, loadSavedPano} from './pano360.js?v=17';
+import {dualLens} from './dual.js?v=17';
+import {ambienceRestore} from './ambience.js?v=17';
+import {tickGlass} from './glass.js?v=17';
 import * as THREE from 'three';
-import {objAt} from './raycast.js?v=16';
-import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=16';
+import {objAt} from './raycast.js?v=17';
+import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=17';
 
 /* window chrome for every panel except the video (which has the transport bar) */
 for (const o of S.panels){
@@ -50,6 +51,7 @@ Object.assign(acts, {
     toast('Moved everything in front of you');
   },
   diag: () => showRuntime(),
+  coachOk: () => coachNext(),
   sessRestore: () => chooseSession(true), sessNo: () => chooseSession(false)
 });
 
@@ -242,17 +244,21 @@ $('#go').addEventListener('click', async () => {
   st('Loading hand tracking (about 8 MB)…');
   try { await loadHands(st); } catch { toast('Hand tracking failed to load. Finger taps still work'); }
   $('#start').remove();
+  try {
   loadYT('HZUCoM_SZUo'); loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
   tickClock(); setInterval(tickClock, 5000);
   ytControlsInit();
   layout(); startLoop();
+  } catch (e) { window.__startErr = 'tail:' + String(e && e.message || e).slice(0,120); }
   addEventListener('pagehide', saveLayout);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden){ saveLayout(); ytPause(); stopLoop(); }
     else { if (cam.paused) cam.play().catch(() => {}); resetHandTrack(); startLoop(); }
   });
   startReady = true;
-  loadSavedPano();
+  loadSavedPano().catch(() => {});
+  ambienceRestore();
+  coachStart();
   hadSession = showSessionPrompt();
   setTimeout(() => {
     if (!hadSession) restoreLayout();
@@ -260,6 +266,36 @@ $('#go').addEventListener('click', async () => {
   }, 450);
   if (!S.motionOK) toast('Motion is off, so things will not stay put');
 });
+
+/* ---------- first-run coach marks: teach palm ring, then pointing ---------- */
+const COACH_KEY = 'skv-coached-v1', COACH = [
+  ['Welcome to your room', 'Open your palm and hold it still — the app ring appears around your hand. Keep holding to dock everything.'],
+  ['Point and pinch to click', 'Point your index finger — a laser and reticle appear. Hold still on a button, or pinch, to click it.'],
+  ['Pinch + hold to move things', 'Pinch and hold a screen to drag it. Pinch with both hands and pull apart to resize.']
+];
+let coachI = 0;
+function coachStart(){
+  let seen = false;
+  try { seen = localStorage.getItem(COACH_KEY) === '1'; } catch {}
+  if (seen) return;
+  coachI = 0; coachShow();
+  setTimeout(() => { if (coachI < COACH.length) coachShow(); }, 600);
+}
+function coachShow(){
+  const c = document.getElementById('coach'); if (!c || coachI >= COACH.length) { coachEnd(); return; }
+  document.getElementById('coachTitle').textContent = COACH[coachI][0];
+  document.getElementById('coachText').textContent = COACH[coachI][1];
+  c.hidden = false;
+}
+function coachNext(){
+  coachI++; blip(700, .07);
+  if (coachI >= COACH.length) coachEnd();
+  else coachShow();
+}
+function coachEnd(){
+  const c = document.getElementById('coach'); if (c) c.hidden = true;
+  try { localStorage.setItem(COACH_KEY, '1'); } catch {}
+}
 
 /* ---------- PWA install (kept on the page, in-app) ---------- */
 {
@@ -284,4 +320,4 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 if (new URLSearchParams(location.search).get('debug') === '1') $('#diagBtn').hidden = false;
 window.__MVR_BOOTED = true;   // all listeners attached; the inline boot guard stands down
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js?v=16', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=17', {updateViaCache: 'none'}).catch(() => {});
