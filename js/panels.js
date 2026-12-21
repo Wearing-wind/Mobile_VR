@@ -2,8 +2,8 @@
    touch-flat mode, and iframe pause/unmount so hidden panels never starve
    the camera/gesture FPS. */
 import * as THREE from 'three';
-import {CSS3DObject, $, S, UP, scene, css, fwd, flatFwd, place, rayDir, scrOf, toast} from './state.js?v=15';
-import {toggleMenu, hideRing, acts} from './ui.js?v=15';
+import {CSS3DObject, $, S, UP, scene, css, fwd, flatFwd, place, rayDir, scrOf, toast} from './state.js?v=16';
+import {toggleMenu, hideRing, acts} from './ui.js?v=16';
 
 export const q = (o, s) => o.element.querySelector(s);
 export const NAMED = S.NAMED;
@@ -88,12 +88,22 @@ export function startDrag(kind, o, x, y){
 export function endDrag(){
   if (!S.drag) return;
   if (S.drag.kind === 'panel') S.drag.o.element.classList.remove('held');
-  else setTimeout(((o) => () => o.userData.spin = true)(S.drag.o), 2500);
+  else {
+    const o = S.drag.o;
+    o.userData.spinVel = {y: THREE.MathUtils.clamp(S.drag.vy || 0, -.25, .25), x: THREE.MathUtils.clamp(S.drag.vx || 0, -.2, .2)};
+    setTimeout(((o) => () => o.userData.spin = true)(o), 2500);
+  }
   S.drag = null;
 }
 export function dragTo(x, y){
   if (S.drag.kind === 'panel') place(S.drag.o, rayDir(x + S.drag.ox, y + S.drag.oy), S.drag.o.userData.dist);
-  else { S.drag.o.rotation.y = S.drag.ry + (x - S.drag.x0) * .012; S.drag.o.rotation.x = S.drag.rx + (y - S.drag.y0) * .012; }
+  else {
+    const o = S.drag.o;
+    o.rotation.y = S.drag.ry + (x - S.drag.x0) * .012; o.rotation.x = S.drag.rx + (y - S.drag.y0) * .012;
+    // remember the last flick so release can throw the object with inertia
+    S.drag.vy = (x - (S.drag.px ?? x)) * .012; S.drag.vx = (y - (S.drag.py ?? y)) * .012;
+    S.drag.px = x; S.drag.py = y;
+  }
 }
 export function twoHandScale(span){
   if (!S.drag.span0){ S.drag.span0 = span; S.drag.d0 = S.drag.kind === 'panel' ? S.drag.o.userData.dist : S.drag.o.scale.x; }
@@ -109,16 +119,23 @@ export function scalePanel2(o, span){
 export function resetScale2(){ scale2 = null; }
 
 /* ---------- dock / undock ---------- */
+function dockChip(n){
+  const el = document.getElementById('dockChip'); if (!el) return;
+  if (n > 0){ el.textContent = `${n} docked — fist to restore`; el.hidden = false; }
+  else el.hidden = true;
+}
 export function dockPanels(){
   if (S.docked.length) return;
   S.docked = S.panels.filter(o => !o.element.hidden);
   S.docked.forEach(o => hidePanel(o));
   if (S.drag) endDrag(); S.pinching = false;
+  dockChip(S.docked.length);
   toast('Panels docked. Make a fist to restore');
 }
 export function undockPanels(){
   if (!S.docked.length) return;
   S.docked.forEach(o => showPanel(o)); S.docked = [];
+  dockChip(0);
   toast('Panels restored');
 }
 

@@ -1,11 +1,11 @@
 /* Mobile VR — world/3D layer: space environment, 3D objects, air drawing,
    pop game, weather, clock, snapshot. */
 import * as THREE from 'three';
-import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, dst, focal, toast} from './state.js?v=15';
-import {acts, toggleMenu, hideRing} from './ui.js?v=15';
-import {onPanel} from './raycast.js?v=15';
-import {q, NAMED, makePanel, getFlat} from './panels.js?v=15';
-import {tickGlass} from './glass.js?v=15';
+import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, dst, focal, toast} from './state.js?v=16';
+import {acts, toggleMenu, hideRing} from './ui.js?v=16';
+import {onPanel} from './raycast.js?v=16';
+import {q, NAMED, makePanel, getFlat} from './panels.js?v=16';
+import {tickGlass} from './glass.js?v=16';
 
 
 /* ---------- fireflies: living ambience, tinted by time of day ---------- */
@@ -108,7 +108,11 @@ export function addObject(kind){
 export function animObjects(dt, t){
   tickFlies(t);
   for (const o of S.objects){
-    if (o.userData.spin) o.rotation.y += dt * .5;
+    const sv = o.userData.spinVel;
+    if (sv && (Math.abs(sv.y) > .0015 || Math.abs(sv.x) > .0015)){
+      o.rotation.y += sv.y; o.rotation.x += sv.x;
+      sv.y *= .965; sv.x *= .955;
+    } else if (o.userData.spin) o.rotation.y += dt * .5;
     const m = o.userData.moon; if (m) m.position.set(Math.cos(t * .8) * 260, Math.sin(t * .8) * 40, Math.sin(t * .8) * 260);
     const f = o.userData.flame; if (f) f.scale.y = .8 + Math.sin(t * 30) * .2;
   }

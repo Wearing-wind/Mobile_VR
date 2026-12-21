@@ -1,5 +1,5 @@
 /* Mobile VR — HUD chrome: menu sheet, palm launcher ring, action registry. */
-import {$, ico, S} from './state.js?v=15';
+import {$, ico, S} from './state.js?v=16';
 
 export const acts = {};   // every module registers its actions here
 export const menu = $('#menu');
@@ -23,6 +23,7 @@ export function toggleMenu(v){ const opening = menu.hidden; menu.hidden = v === 
 export function run(b){
   b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 180);
   const inRing = !!b.closest('#ring');
+  if (inRing && b.dataset.act && b.dataset.act !== 'ringClose') noteUse(b.dataset.act);
   const f = acts[b.dataset.act]; if (f) f(b);
   if (S.onUserAction) S.onUserAction(b.dataset.act);
   if (inRing) hideRing();
@@ -42,23 +43,47 @@ const APPS = [
   ['Settings', ico('i-gear'), '#6b7285', 'menu']
 ];
 const ringEl = $('#ring');
+/* usage memory: apps you actually open drift toward the ring top (where your palm opens) */
+const USE_KEY = 'skv-appuse-v1';
+let useCounts = {};
+try { useCounts = JSON.parse(localStorage.getItem(USE_KEY) || '{}'); } catch {}
+function noteUse(act){
+  useCounts[act] = (useCounts[act] || 0) + 1;
+  try { localStorage.setItem(USE_KEY, JSON.stringify(useCounts)); } catch {}
+  rebuildRing();
+}
+function ringOrder(){
+  const idx = APPS.map((a, i) => i);
+  idx.sort((a, b) => (useCounts[APPS[b][3]] || 0) - (useCounts[APPS[a][3]] || 0));
+  return idx;
+}
+function rebuildRing(){
+  const hub = ringEl.querySelector('.ring-hub');
+  ringEl.innerHTML = '';
+  if (hub) ringEl.appendChild(hub);
+  const order = ringOrder();
+  order.forEach((ai, slot) => {
+    const [n, ic, c, a, uu] = APPS[ai];
+    const b = document.createElement('button');
+    b.className = 'app';
+    b.dataset.act = a; if (uu) b.dataset.u = uu;
+    b.dataset.name = n;
+    const ang = -Math.PI / 2 + slot * Math.PI * 2 / (APPS.length + 1), R = 168;
+    b.style.cssText = `--tint:${c};--i:${slot};--d:${60 + slot * 22}ms;left:${(Math.cos(ang) * R).toFixed(1)}px;top:${(Math.sin(ang) * R).toFixed(1)}px`;
+    b.innerHTML = `${ic}<span>${n}</span>`;
+    ringEl.appendChild(b);
+  });
+  const x = document.createElement('button');
+  x.className = 'app rclose'; x.dataset.act = 'ringClose'; x.dataset.name = 'Close';
+  x.style.cssText = `--tint:#8a92a8;--i:${APPS.length};--d:${60 + APPS.length * 22}ms;left:0;top:0`;
+  x.innerHTML = `${ico('i-close')}<span>Close</span>`;
+  ringEl.appendChild(x);
+}
 const hub = document.createElement('div');
 hub.className = 'ring-hub';
 hub.innerHTML = `<span class="ring-hub-label">Open palm</span>`;
 ringEl.appendChild(hub);
-ringEl.innerHTML += APPS.map(([n, ic, c, a, u], i) => {
-  const ang = -Math.PI / 2 + i * Math.PI * 2 / APPS.length, R = 168;
-  return `<button class="app" data-act="${a}" ${u ? `data-u="${u}"` : ''} data-name="${n}" style="--tint:${c};--i:${i};--d:${60 + i * 26}ms;left:${(Math.cos(-Math.PI / 2 + i * Math.PI * 2 / APPS.length) * 168).toFixed(1)}px;top:${(Math.sin(-Math.PI / 2 + i * Math.PI * 2 / APPS.length) * 168).toFixed(1)}px">${ic}<span>${n}</span></button>`;
-}).join('') + `<button class="app rclose" data-act="ringClose" data-name="Close" style="--tint:#8a92a8;--i:${APPS.length};--d:${60 + APPS.length * 26}ms;left:0;top:0">${ico('i-close')}<span>Close</span></button>`;
-
-/* nearest-app highlight: laser / finger hover lights the bubble and names it in the hub */
-ringEl.addEventListener('pointerover', e => {
-  const b = e.target.closest('.app'); if (!b) return;
-  ringEl.querySelectorAll('.app.hot').forEach(x => x.classList.remove('hot'));
-  b.classList.add('hot');
-  hub.querySelector('.ring-hub-label').textContent = b.dataset.name || '';
-  blip(880, .05, .035);
-});
+rebuildRing();
 
 let ringOn = false, ringKeep = 0, ringX = 0, ringY = 0;
 export const ringVisible = () => ringOn;
