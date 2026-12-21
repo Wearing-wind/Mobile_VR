@@ -4,8 +4,8 @@
    specular sheen that drifts across the surface, and edge chromatic fringe.
    One shared ShaderMaterial, N quads — trivially cheap on a phone. */
 import * as THREE from 'three';
-import {S, glScene, camera} from './state.js?v=13';
-import {panelVisible} from './panels.js?v=13';
+import {S, glScene, camera} from './state.js?v=15';
+import {panelVisible} from './panels.js?v=15';
 
 const VERT = `
 varying vec2 vUv;

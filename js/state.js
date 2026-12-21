@@ -28,6 +28,8 @@ export const S = {
 
 /* DOM handles + 2D contexts */
 export const cam = $('#cam'), env = $('#env'), hc = $('#hands'), fxc = $('#fx');
+export let camTrack = null;
+export function setCamTrack(t){ camTrack = t; }
 export const hx = hc.getContext('2d'), ex = env.getContext('2d'), fxg = fxc.getContext('2d');
 export const UP = new THREE.Vector3(0, 1, 0);
 

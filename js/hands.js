@@ -3,11 +3,11 @@
    smoothing, enter/exit pinch hysteresis, velocity-gated swipes,
    dwell click, palm/fist holds, two-hand scale. Single-camera-stream safe. */
 import * as THREE from 'three';
-import {S, $, cam, hx, dst, toScr, scrOf, toast} from './state.js?v=13';
-import {acts, run, ringTick, ringKeepAlive, showRing, ringAt, hideRing, toggleMenu, blip} from './ui.js?v=13';
-import {pick, panelAt, objAt, drawBeam, onPanel} from './raycast.js?v=13';
-import {startDrag, dragTo, endDrag, twoHandScale, scalePanel2, resetScale2, dockPanels, undockPanels, focusToggle, NAMED} from './panels.js?v=13';
-import {strokes, penPoint} from './fx.js?v=13';
+import {S, $, cam, hx, dst, toScr, scrOf, toast} from './state.js?v=15';
+import {acts, run, ringTick, ringKeepAlive, showRing, ringAt, hideRing, toggleMenu, blip} from './ui.js?v=15';
+import {pick, panelAt, objAt, drawBeam, onPanel} from './raycast.js?v=15';
+import {startDrag, dragTo, endDrag, twoHandScale, scalePanel2, resetScale2, dockPanels, undockPanels, focusToggle, NAMED} from './panels.js?v=15';
+import {strokes, penPoint} from './fx.js?v=15';
 
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const PALM = [0, 1, 5, 9, 13, 17];
@@ -34,6 +34,9 @@ const fCurX = oneEuro(1.3, 0.02), fCurY = oneEuro(1.3, 0.02), fPd = oneEuro(0.9,
 
 /* ---------- MediaPipe loading (GPU first, CPU fallback) ---------- */
 let hl = null, res = null, lastT = -1, frames = 0, fps = 0, fpsT = performance.now();
+let srcVideo = null;   // hands source: main lens by default, may be swapped to a second lens
+export function setHandsSource(v){ srcVideo = v; }
+let hits = 0; export const detectHits = () => hits;
 let lastDetect = 0, detectEvery = 2, detectCount = 0;
 export const handsLoaded = () => !!hl;
 export function handsStatus(){ return {hl: !!hl, sides: S.sides, err: S.lastHandError || null}; }
@@ -60,7 +63,7 @@ const lc = document.createElement('canvas'); lc.width = 48; lc.height = 27;
 const lcx = lc.getContext('2d', {willReadFrequently: true});
 function measureLight(){
   try {
-    lcx.drawImage(cam, 0, 0, 48, 27);
+    lcx.drawImage(srcVideo || cam, 0, 0, 48, 27);
     const d = lcx.getImageData(0, 0, 48, 27).data;
     let s = 0;
     for (let i = 0; i < d.length; i += 4) s += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
@@ -83,7 +86,7 @@ function track(now){
       else if (b >= HAND_LIGHT_THRESHOLD) lowLight = false;
     }
     effectiveScore = lowLight ? HAND_LOWLIGHT_CONF : HAND_SCORE_MIN;
-    try { res = hl.detectForVideo(cam, now); }
+    try { res = hl.detectForVideo(srcVideo || cam, now); if (res && res.landmarks && res.landmarks.length) hits++; }
     catch (e){ res = null; S.lastHandError = 'detectForVideo: ' + ((e && e.message) || e); }
   } catch (e){ res = null; S.lastHandError = 'track: ' + ((e && e.message) || e); }
 }

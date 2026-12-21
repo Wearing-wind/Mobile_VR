@@ -1,16 +1,17 @@
 /* Mobile VR — app lifecycle: start flow, camera passthrough, main loop,
    session restore modal, layout persistence, PWA install, service worker. */
-import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP} from './state.js?v=13';
-import {acts, run, toggleMenu, showRing} from './ui.js?v=13';
-import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=13';
-import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=13';
-import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=13';
-import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=13';
-import {drawPano, loadSavedPano} from './pano360.js?v=13';
-import {tickGlass} from './glass.js?v=13';
+import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP, setCamTrack} from './state.js?v=15';
+import {acts, run, toggleMenu, showRing} from './ui.js?v=15';
+import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=15';
+import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=15';
+import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=15';
+import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=15';
+import {drawPano, loadSavedPano} from './pano360.js?v=15';
+import {dualLens} from './dual.js?v=15';
+import {tickGlass} from './glass.js?v=15';
 import * as THREE from 'three';
-import {objAt} from './raycast.js?v=13';
-import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=13';
+import {objAt} from './raycast.js?v=15';
+import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=15';
 
 /* window chrome for every panel except the video (which has the transport bar) */
 for (const o of S.panels){
@@ -234,6 +235,7 @@ $('#go').addEventListener('click', async () => {
     st('Opening camera…');
     const stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}});
     cam.srcObject = stream; await cam.play();
+    setCamTrack(stream.getVideoTracks()[0] || null);
   } catch {
     st('Camera blocked. Open this link in a browser that allows camera access, then allow the camera.'); camStarted = false; $('#go').disabled = false; return;
   }
@@ -282,4 +284,4 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 if (new URLSearchParams(location.search).get('debug') === '1') $('#diagBtn').hidden = false;
 window.__MVR_BOOTED = true;   // all listeners attached; the inline boot guard stands down
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js?v=13', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=15', {updateViaCache: 'none'}).catch(() => {});
