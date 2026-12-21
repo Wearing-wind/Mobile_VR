@@ -232,3 +232,16 @@ button.flash{background-image:none;box-shadow:0 0 18px rgba(94,224,255,.6)}
 .clkRing{width:44px;height:44px;flex:none}
 .clk .clkArc{transition:stroke-dashoffset .6s linear;filter:drop-shadow(0 0 6px rgba(94,224,255,.6))}
 .rowlab{align-self:center;font-size:12px;color:#8f9ab5;text-transform:uppercase;letter-spacing:.08em;padding:0 2px}
+
+/* fine-tune modal */
+#tune{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:rgba(3,5,10,.55);overflow-y:auto}
+#tune[hidden]{display:none}
+#tune .tune-card{max-width:440px;width:100%;animation:panelIn .45s cubic-bezier(.3,1.35,.4,1) both}
+#tune h2{margin:2px 0 16px;font-size:21px}
+#tune label{display:grid;gap:8px;margin-bottom:16px;font-size:15px;color:#c3cce0}
+#tune label b{color:var(--acc)}
+#tune input[type=range]{width:100%;min-height:44px;accent-color:#5ee0ff}
+#tune .sub{margin:12px 0 0;font-size:13px}
+/* idle HUD dimming (Quest-style): chrome fades back when your hands go quiet */
+#dock,#menuBtn,#chip{transition:opacity 1.2s}
+.hud-dim #dock,.hud-dim #menuBtn,.hud-dim #chip{opacity:.3}

@@ -2,8 +2,8 @@
    Tap Voice in the menu, say a command ("open youtube", "movie night",
    "dashboard", "snapshot"…), the room obeys. Chrome on Android ships the
    engine; unsupported browsers get a polite fallback. */
-import {S, $, toast} from './state.js?v=23';
-import {acts, blip} from './ui.js?v=23';
+import {S, $, toast} from './state.js?v=24';
+import {acts, blip} from './ui.js?v=24';
 
 const PHRASES = [
   [/youtube|you tube|video/, 'ytHere'],

@@ -2,8 +2,8 @@
    touch-flat mode, and iframe pause/unmount so hidden panels never starve
    the camera/gesture FPS. */
 import * as THREE from 'three';
-import {CSS3DObject, $, S, UP, scene, css, fwd, flatFwd, place, rayDir, scrOf, toast} from './state.js?v=23';
-import {toggleMenu, hideRing, acts} from './ui.js?v=23';
+import {CSS3DObject, $, S, UP, scene, css, fwd, flatFwd, place, rayDir, scrOf, toast} from './state.js?v=24';
+import {toggleMenu, hideRing, acts, whoosh} from './ui.js?v=24';
 
 export const q = (o, s) => o.element.querySelector(s);
 export const NAMED = S.NAMED;
@@ -170,12 +170,14 @@ export function dockPanels(){
   S.docked.forEach(o => hidePanel(o));
   if (S.drag) endDrag(); S.pinching = false;
   dockChip(S.docked.length);
+  whoosh(false);
   toast('Panels docked. Make a fist to restore');
 }
 export function undockPanels(){
   if (!S.docked.length) return;
   S.docked.forEach(o => showPanel(o)); S.docked = [];
   dockChip(0);
+  whoosh(true);
   toast('Panels restored');
 }
 

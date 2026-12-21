@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-<link rel="stylesheet" href="./css/spatial.css?v=23">
-<link rel="stylesheet" href="./css/panels.css?v=23">
+<link rel="stylesheet" href="./css/spatial.css?v=24">
+<link rel="stylesheet" href="./css/panels.css?v=24">
 <title>Mobile VR</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -83,6 +83,19 @@
   <div class="tbar" id="gameBar" hidden>
     <span id="score">0 · 60s</span><button data-act="exitMode">Quit game</button>
   </div>
+  <div id="tune" hidden>
+    <div class="tune-card hud-card" role="dialog" aria-modal="true">
+      <h2>Fine-tune your gestures</h2>
+      <label>Palm ring appears after <b id="pdVal">0.55s</b>
+        <input id="pdRange" type="range" min="30" max="100" step="5" value="55"></label>
+      <label>Keep holding to dock at <b id="dhVal">1.25s</b>
+        <input id="dhRange" type="range" min="80" max="200" step="5" value="125"></label>
+      <label>Sound volume <b id="svVal">100%</b>
+        <input id="svRange" type="range" min="0" max="200" step="10" value="100"></label>
+      <div class="row"><button id="tuneDone" data-act="tuneClose">Done</button><button id="tuneReset">Defaults</button></div>
+      <p class="sub">Saved on this phone automatically.</p>
+    </div>
+  </div>
   <div id="coach" hidden><div class="coach-card hud-card"><b id="coachTitle">Welcome to your room</b><p id="coachText">Open your palm and hold it still — the app ring appears around your hand. Keep holding to dock everything.</p><button id="coachOk" data-act="coachOk">Got it</button></div></div>
   <div id="dockChip" hidden></div>
   <div id="toast"></div>
@@ -93,7 +106,7 @@
     <h3>Play</h3>
     <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">3D object</button><button data-act="photo3d">Photo frame</button><button data-act="stHere">Stocks</button></div>
     <h3>World</h3>
-    <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="space" id="bSpace">Space</button><button data-act="pano360" id="bPano">My 360</button><button data-act="panoClear">Clear 360</button><button data-act="dualLens" id="bDual">Dual lens</button><button data-act="ambience" id="bAmb">Room tone</button><button data-act="voice" id="bVoice">Voice</button><button data-act="wx" id="bWx">Hide weather</button></div>
+    <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="space" id="bSpace">Space</button><button data-act="pano360" id="bPano">My 360</button><button data-act="panoClear">Clear 360</button><button data-act="dualLens" id="bDual">Dual lens</button><button data-act="ambience" id="bAmb">Room tone</button><button data-act="tune">Fine-tune</button><button data-act="voice" id="bVoice">Voice</button><button data-act="wx" id="bWx">Hide weather</button></div>
     <h3>Desktop cast</h3>
     <div class="row"><input id="castCode" class="vinput" placeholder="4-digit code" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
     <h3>YouTube link</h3>
@@ -189,6 +202,6 @@
   });
 })();
 </script>
-<script type="module" src="./js/app.js?v=23"></script>
+<script type="module" src="./js/app.js?v=24"></script>
 </body>
 </html>

@@ -3,11 +3,11 @@
    smoothing, enter/exit pinch hysteresis, velocity-gated swipes,
    dwell click, palm/fist holds, two-hand scale. Single-camera-stream safe. */
 import * as THREE from 'three';
-import {S, $, cam, hx, dst, toScr, scrOf, toast} from './state.js?v=23';
-import {acts, run, ringTick, ringKeepAlive, showRing, ringAt, hideRing, toggleMenu, blip} from './ui.js?v=23';
-import {pick, panelAt, objAt, drawBeam, onPanel} from './raycast.js?v=23';
-import {startDrag, dragTo, endDrag, twoHandScale, scalePanel2, resetScale2, dockPanels, undockPanels, focusToggle, NAMED} from './panels.js?v=23';
-import {strokes, penPoint} from './fx.js?v=23';
+import {S, $, cam, hx, dst, toScr, scrOf, toast} from './state.js?v=24';
+import {acts, run, ringTick, ringKeepAlive, showRing, ringAt, hideRing, toggleMenu, blip} from './ui.js?v=24';
+import {pick, panelAt, objAt, drawBeam, onPanel} from './raycast.js?v=24';
+import {startDrag, dragTo, endDrag, twoHandScale, scalePanel2, resetScale2, dockPanels, undockPanels, focusToggle, NAMED} from './panels.js?v=24';
+import {strokes, penPoint} from './fx.js?v=24';
 
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const PALM = [0, 1, 5, 9, 13, 17];
@@ -286,8 +286,8 @@ function handle(dt){
   else if (palmCandidate){
     const psz = dst(palmCandidate[0], palmCandidate[9]) || 1;
     if (palmPos && dst(palmPos, palmCandidate[9]) < psz * .22) palmT += dt; else { palmT = 0; palmPos = palmCandidate[9]; }
-    if (!ringVisible() && palmT > .55 && !palmDockLock) showRing(palmPos[0], palmPos[1] - psz * .3);
-    if (palmT > 1.25 && !palmDockLock){ hideRing(); dockPanels(); blip(340, .12); palmDockLock = true; palmLockT = 1.4; }
+    if (!ringVisible() && palmT > S.palmDwell && !palmDockLock) showRing(palmPos[0], palmPos[1] - psz * .3);
+    if (palmT > S.dockHold && !palmDockLock){ hideRing(); dockPanels(); blip(340, .12); palmDockLock = true; palmLockT = 1.4; }
     if (ringVisible()){ ringAt(palmPos[0], palmPos[1] - psz * .3); ringKeepAlive(); }
   } else {
     if (ringVisible() && palmT === 0) ringTick(dt);   // ring lingers, then fades on its own
@@ -323,7 +323,7 @@ function handle(dt){
     hx.strokeStyle = '#5ee0ff'; hx.lineWidth = 5; hx.stroke();
   }
   if (palmT > .05 && !ringVisible() && palmPos && !palmDockLock){
-    hx.beginPath(); hx.arc(palmPos[0], palmPos[1], size * .7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, palmT / .55));
+    hx.beginPath(); hx.arc(palmPos[0], palmPos[1], size * .7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, palmT / S.palmDwell));
     hx.strokeStyle = '#5ee0ff'; hx.lineWidth = 6; hx.stroke();
   }
 

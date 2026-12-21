@@ -1,23 +1,24 @@
 /* Mobile VR — app lifecycle: start flow, camera passthrough, main loop,
    session restore modal, layout persistence, PWA install, service worker. */
-import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP, setCamTrack} from './state.js?v=23';
-import {acts, run, toggleMenu, showRing} from './ui.js?v=23';
-import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=23';
-import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=23';
-import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=23';
-import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=23';
-import {drawPano, loadSavedPano} from './pano360.js?v=23';
-import {restorePhoto} from './fx.js?v=23';
-import './voice.js?v=23';
-import {tickPanels} from './panels.js?v=23';
-import {setGlassEnabled} from './glass.js?v=23';
-import {setAmbience3d} from './fx.js?v=23';
-import {dualLens} from './dual.js?v=23';
-import {ambienceRestore} from './ambience.js?v=23';
-import {tickGlass} from './glass.js?v=23';
+import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP, setCamTrack} from './state.js?v=24';
+/* lastActive drives Quest-style idle dimming of the HUD chrome */
+import {acts, run, toggleMenu, showRing, hideRing} from './ui.js?v=24';
+import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=24';
+import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=24';
+import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=24';
+import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=24';
+import {drawPano, loadSavedPano} from './pano360.js?v=24';
+import {restorePhoto} from './fx.js?v=24';
+import './voice.js?v=24';
+import {tickPanels} from './panels.js?v=24';
+import {setGlassEnabled} from './glass.js?v=24';
+import {setAmbience3d} from './fx.js?v=24';
+import {dualLens} from './dual.js?v=24';
+import {ambienceRestore} from './ambience.js?v=24';
+import {tickGlass} from './glass.js?v=24';
 import * as THREE from 'three';
-import {objAt} from './raycast.js?v=23';
-import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=23';
+import {objAt} from './raycast.js?v=24';
+import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=24';
 
 /* window chrome for every panel except the video (which has the transport bar) */
 for (const o of S.panels){
@@ -56,6 +57,8 @@ Object.assign(acts, {
     toast('Moved everything in front of you');
   },
   diag: () => showRuntime(),
+  tune: () => { const t = document.getElementById('tune'); if (t) t.hidden = false; hideRing(); },
+  tuneClose: () => { const t = document.getElementById('tune'); if (t) t.hidden = true; },
   coachOk: () => coachNext(),
   sessRestore: () => chooseSession(true), sessNo: () => chooseSession(false)
 });
@@ -74,7 +77,7 @@ document.addEventListener('pointerdown', e => {
   touchDrag = true; e.preventDefault();
 });
 document.addEventListener('pointermove', e => { if (S.drag && touchDrag) dragTo(e.clientX, e.clientY); });
-document.addEventListener('pointerup', () => { if (touchDrag){ endDrag(); touchDrag = false; } });
+document.addEventListener('pointerup', () => { if (touchDrag){ endDrag(); touchDrag = false; } lastActive = performance.now(); });
 addEventListener('pointerdown', e => { if (S.mode === 'game') S.touchTip = [e.clientX, e.clientY]; });
 addEventListener('pointermove', e => { if (S.touchTip) S.touchTip = [e.clientX, e.clientY]; });
 addEventListener('pointerup', () => { S.touchTip = null; });
@@ -172,7 +175,7 @@ function restoreLayout(){
 }
 
 /* ---------- diagnostics (gated behind ?debug=1) ---------- */
-let rafCount = 0, loopOn = false, perfWin = [], perfStep = 0;
+let rafCount = 0, loopOn = false, perfWin = [], perfStep = 0, lastActive = performance.now();
 function runtimeStatus(){
   const hs = handsStatus();
   return {cam: cam.readyState + '/' + cam.videoWidth, hands: hs.hl, err: hs.err, gesture: S.gesture,
@@ -221,6 +224,8 @@ function loop(now){
       }
       S.fps = S.frames; S.frames = 0; fpsT = now;
       const hs = handsStatus();
+      const idle = performance.now() - lastActive > 18000 && !S.drag && !S.pinching;
+      document.body.classList.toggle('hud-dim', idle && !S.sides);
       $('#dot').classList.toggle('ok', S.sides !== '');
       $('#chipT').textContent = (hs.hl ? (S.sides ? 'Hands: ' + S.sides : 'Show your hand') + ` · ${S.fps} fps` : 'Hands off') + (S.motionOK && hasOri() ? ' · Motion on' : ' · Motion off');
     }
@@ -289,6 +294,30 @@ $('#go').addEventListener('click', async () => {
   if (!S.motionOK) toast('Motion is off, so things will not stay put');
 });
 
+/* ---------- gesture fine-tuning: sliders persisted per phone ---------- */
+const TUNE_KEY = 'skv-tune-v1';
+function bindTune(){
+  const pd = document.getElementById('pdRange'); if (!pd) return;
+  const dh = document.getElementById('dhRange'), sv = document.getElementById('svRange');
+  const apply = () => {
+    S.palmDwell = pd.value / 100; S.dockHold = dh.value / 100; S.sfxVol = sv.value / 100;
+    document.getElementById('pdVal').textContent = S.palmDwell.toFixed(2) + 's';
+    document.getElementById('dhVal').textContent = S.dockHold.toFixed(2) + 's';
+    document.getElementById('svVal').textContent = Math.round(S.sfxVol * 100) + '%';
+    try { localStorage.setItem(TUNE_KEY, JSON.stringify({pd: S.palmDwell, dh: S.dockHold, sv: S.sfxVol})); } catch {}
+  };
+  pd.oninput = apply; dh.oninput = apply; sv.oninput = apply;
+  document.getElementById('tuneReset').onclick = () => {
+    pd.value = 55; dh.value = 125; sv.value = 100; apply(); toast('Back to defaults');
+  };
+  try {
+    const t = JSON.parse(localStorage.getItem(TUNE_KEY) || 'null');
+    if (t){ pd.value = Math.round(t.pd * 100); dh.value = Math.round(t.dh * 100); sv.value = Math.round(t.sv * 100); }
+  } catch {}
+  apply();
+}
+bindTune();
+
 /* ---------- first-run coach marks: teach palm ring, then pointing ---------- */
 const COACH_KEY = 'skv-coached-v1', COACH = [
   ['Welcome to your room', 'Open your palm and hold it still — the app ring appears around your hand. Keep holding to dock everything.'],
@@ -338,8 +367,8 @@ function coachEnd(){
 }
 
 /* ---------- click dispatch + debug gate + service worker ---------- */
-document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) run(b); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) run(b); lastActive = performance.now(); });
 if (new URLSearchParams(location.search).get('debug') === '1') $('#diagBtn').hidden = false;
 window.__MVR_BOOTED = true;   // all listeners attached; the inline boot guard stands down
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js?v=23', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=24', {updateViaCache: 'none'}).catch(() => {});

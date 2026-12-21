@@ -13,6 +13,7 @@ export const dst = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const S = {
   W: innerWidth, H: innerHeight, DPR: Math.min(devicePixelRatio || 1, 2),
   mode: 'ui', world: 'room', showSkel: true, swapLR: false, handsPaused: false,
+  palmDwell: .55, dockHold: 1.25, sfxVol: 1,
   keepDraw: false, motionOK: false, loopOn: false, camStarted: false,
   penColor: '#5ee0ff', penLine: false, stroke: null,
   pinching: false, drag: null, docked: [],

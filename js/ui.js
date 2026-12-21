@@ -1,5 +1,5 @@
 /* Mobile VR — HUD chrome: menu sheet, palm launcher ring, action registry. */
-import {$, ico, S} from './state.js?v=23';
+import {$, ico, S} from './state.js?v=24';
 
 export const acts = {};   // every module registers its actions here
 export const menu = $('#menu');
@@ -7,6 +7,7 @@ export const menu = $('#menu');
 /* ---------- micro-sfx: tiny glass blips on interaction ---------- */
 let actx;
 export function blip(f = 560, dur = .07, vol = .06, pan = 0){
+  vol *= (S.sfxVol ?? 1);
   try{
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
@@ -18,6 +19,25 @@ export function blip(f = 560, dur = .07, vol = .06, pan = 0){
     if (actx.createStereoPanner){ const p = actx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan * 2 - 1)); g.connect(p); p.connect(actx.destination); }
     else g.connect(actx.destination);
     o.start(); o.stop(actx.currentTime + dur);
+  }catch{}
+}
+
+/* air whoosh: band-swept noise for dock / undock */
+export function whoosh(up = true){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const dur = .34, sr = actx.sampleRate, len = Math.floor(sr * dur);
+    const buf = actx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++){ d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len); }
+    const src = actx.createBufferSource(); src.buffer = buf;
+    const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
+    const f0 = up ? 240 : 900, f1 = up ? 900 : 240;
+    bp.frequency.setValueAtTime(f0, actx.currentTime);
+    bp.frequency.exponentialRampToValueAtTime(f1, actx.currentTime + dur);
+    const g = actx.createGain(); g.gain.value = .11 * (S.sfxVol ?? 1);
+    src.connect(bp); bp.connect(g); g.connect(actx.destination);
+    src.start();
   }catch{}
 }
 
