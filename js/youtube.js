@@ -1,9 +1,9 @@
 /* Mobile VR — YouTube panel: standard IFrame postMessage API (no DOM injection,
    no scraping), floating transport bar, queue + history in localStorage,
    optional window.VR_API_BASE sync hook for a future lightweight backend. */
-import {S, ico, toast} from './state.js?v=24';
-import {acts} from './ui.js?v=24';
-import {makePanel, q, NAMED, front} from './panels.js?v=24';
+import {S, ico, toast} from './state.js?v=25';
+import {acts} from './ui.js?v=25';
+import {makePanel, q, NAMED, front} from './panels.js?v=25';
 
 const YT_ORIGIN = 'https://www.youtube.com';
 let ytState = -1, ytTime = 0, muted = true;

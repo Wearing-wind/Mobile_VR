@@ -1,8 +1,8 @@
 /* Mobile VR — "My 360": equirect panorama world (photo or video), drawn strip-by-strip
    through the same gyro-driven camera the panels use, persisted in IndexedDB. */
-import {S, $, cam, camera, rayDir, env, toast} from './state.js?v=24';
-import {setWorld} from './fx.js?v=24';
-import {acts, blip} from './ui.js?v=24';
+import {S, $, cam, camera, rayDir, env, toast} from './state.js?v=25';
+import {setWorld} from './fx.js?v=25';
+import {acts, blip} from './ui.js?v=25';
 
 let src = null;            // Image | HTMLVideoElement
 let media = null;          // 'photo' | 'video'

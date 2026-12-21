@@ -1,24 +1,25 @@
 /* Mobile VR — app lifecycle: start flow, camera passthrough, main loop,
    session restore modal, layout persistence, PWA install, service worker. */
-import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP, setCamTrack} from './state.js?v=24';
+import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP, setCamTrack} from './state.js?v=25';
 /* lastActive drives Quest-style idle dimming of the HUD chrome */
-import {acts, run, toggleMenu, showRing, hideRing} from './ui.js?v=24';
-import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=24';
-import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=24';
-import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=24';
-import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=24';
-import {drawPano, loadSavedPano} from './pano360.js?v=24';
-import {restorePhoto} from './fx.js?v=24';
-import './voice.js?v=24';
-import {tickPanels} from './panels.js?v=24';
-import {setGlassEnabled} from './glass.js?v=24';
-import {setAmbience3d} from './fx.js?v=24';
-import {dualLens} from './dual.js?v=24';
-import {ambienceRestore} from './ambience.js?v=24';
-import {tickGlass} from './glass.js?v=24';
+import {acts, run, toggleMenu, showRing, hideRing} from './ui.js?v=25';
+import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=25';
+import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=25';
+import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=25';
+import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=25';
+import {drawPano, loadSavedPano} from './pano360.js?v=25';
+import {restorePhoto} from './fx.js?v=25';
+import './voice.js?v=25';
+import {tickPanels} from './panels.js?v=25';
+import {setGlassEnabled} from './glass.js?v=25';
+import {setAmbience3d} from './fx.js?v=25';
+import {dualLens} from './dual.js?v=25';
+import {ambienceRestore} from './ambience.js?v=25';
+import {cloudSave, cloudLoad, cloudAuto, cloudStatus} from './cloud.js?v=25';
+import {tickGlass} from './glass.js?v=25';
 import * as THREE from 'three';
-import {objAt} from './raycast.js?v=24';
-import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=24';
+import {objAt} from './raycast.js?v=25';
+import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=25';
 
 /* window chrome for every panel except the video (which has the transport bar) */
 for (const o of S.panels){
@@ -282,6 +283,8 @@ $('#go').addEventListener('click', async () => {
   loadSavedPano().catch(() => {});
   restorePhoto().catch(() => {});
   ambienceRestore();
+  cloudAuto();
+  cloudStatus().then(s => console.log('[MobileVR] ' + s));
   coachStart();
   const hr = new Date().getHours();
   if (!hadSession) toast(hr < 5 ? 'Late night in your room' : hr < 12 ? 'Good morning — your room is ready'
@@ -371,4 +374,4 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 if (new URLSearchParams(location.search).get('debug') === '1') $('#diagBtn').hidden = false;
 window.__MVR_BOOTED = true;   // all listeners attached; the inline boot guard stands down
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js?v=24', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=25', {updateViaCache: 'none'}).catch(() => {});
