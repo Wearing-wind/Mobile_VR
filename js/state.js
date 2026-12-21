@@ -1,10 +1,10 @@
 /* Mobile VR — shared state, render pipeline, camera math, tiny helpers.
    All mutable cross-module state lives in S. Native ES modules, no bundler. */
 import * as THREE from 'three';
-import {CSS3DRenderer} from 'three/addons/renderers/CSS3DRenderer.js';
+import {CSS3DRenderer, CSS3DObject} from 'three/addons/renderers/CSS3DRenderer.js';
 import {VRButton} from 'three/addons/webxr/VRButton.js';
 
-export {THREE};
+export {THREE, CSS3DObject};
 
 export const $ = s => document.querySelector(s);
 export const ico = id => `<svg class="ic" aria-hidden="true"><use href="#${id}"></use></svg>`;

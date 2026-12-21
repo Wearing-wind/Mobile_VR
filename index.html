@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#5ee0ff">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
 <link rel="stylesheet" href="./css/spatial.css">
 <link rel="stylesheet" href="./css/panels.css">
 <title>Mobile VR</title>
@@ -149,6 +151,51 @@
   </div>
 </div>
 
+<script>
+/* Boot guard: if the ES-module graph dies (bad CDN, truncated file, MIME),
+   the Start button still works — it repairs the SW/cache and reloads — and
+   any pre-boot error shows a visible banner instead of failing silently. */
+(function(){
+  'use strict';
+  window.__MVR_BOOTED = false;
+  function banner(msg){
+    var b = document.getElementById('bootErr');
+    if (!b){
+      b = document.createElement('div'); b.id = 'bootErr';
+      b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:30;background:rgba(140,24,38,.94);color:#fff;font:600 14px/1.45 -apple-system,system-ui,sans-serif;padding:12px 16px;border-radius:14px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)';
+      (document.body || document.documentElement).appendChild(b);
+    }
+    b.textContent = msg;
+  }
+  window.__mvrFatal = banner;
+  window.addEventListener('error', function(e){
+    if (!window.__MVR_BOOTED) banner('Startup error: ' + (e.message || 'a script failed') + ' — tap Start to repair');
+  });
+  window.addEventListener('unhandledrejection', function(){
+    if (!window.__MVR_BOOTED) banner('Startup task failed — tap Start to repair');
+  });
+  function hardReload(){
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations)
+        navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); }).catch(function(){});
+      if (window.caches && caches.keys) caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); }).catch(function(){});
+    } catch (e) {}
+    setTimeout(function(){ location.replace(location.pathname + '?fresh=' + Date.now()); }, 300);
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    var go = document.getElementById('go');
+    if (!go) return;
+    go.addEventListener('click', function(){
+      if (window.__MVR_BOOTED) return;   // healthy boot: the module handler owns Start
+      banner('App modules did not load. Repairing cache and reloading…');
+      hardReload();
+    }, true);
+    setTimeout(function(){
+      if (!window.__MVR_BOOTED) banner('Modules are still loading or failed to load. Tap Start to repair.');
+    }, 6000);
+  });
+})();
+</script>
 <script type="module" src="./js/app.js"></script>
 </body>
 </html>

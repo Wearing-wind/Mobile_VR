@@ -264,5 +264,6 @@ $('#go').addEventListener('click', async () => {
 /* ---------- click dispatch + debug gate + service worker ---------- */
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) run(b); });
 if (new URLSearchParams(location.search).get('debug') === '1') $('#diagBtn').hidden = false;
+window.__MVR_BOOTED = true;   // all listeners attached; the inline boot guard stands down
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js?v=8', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=9', {updateViaCache: 'none'}).catch(() => {});

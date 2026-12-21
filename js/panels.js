@@ -2,7 +2,7 @@
    touch-flat mode, and iframe pause/unmount so hidden panels never starve
    the camera/gesture FPS. */
 import * as THREE from 'three';
-import {$, S, UP, scene, css, fwd, flatFwd, place, rayDir, scrOf, toast} from './state.js';
+import {CSS3DObject, $, S, UP, scene, css, fwd, flatFwd, place, rayDir, scrOf, toast} from './state.js';
 import {toggleMenu, hideRing, acts} from './ui.js';
 
 export const q = (o, s) => o.element.querySelector(s);
@@ -22,7 +22,7 @@ NAMED.info = makePanel(`
 export function makePanel(html, w, cls, dist){
   const el = document.createElement('div');
   el.className = 'panel ' + (cls || ''); el.style.width = w + 'px'; el.innerHTML = html;
-  const o = new THREE.CSS3DObject(el); o.userData.dist = dist || 1600; el._obj = o;
+  const o = new CSS3DObject(el); o.userData.dist = dist || 1600; el._obj = o;
   scene.add(o); S.panels.push(o); return o;
 }
 

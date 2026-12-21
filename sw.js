@@ -1,6 +1,6 @@
 /* Mobile VR service worker — network-first for app shell, cache fallback.
-   v8: modular css/ + js/ split. */
-const CACHE = 'mobile-vr-v8';
+   v9: CSS3DObject import fix + Start boot guard. */
+const CACHE = 'mobile-vr-v9';
 const CACHE_URLS = [
   './', './index.html', './cast.html', './manifest.json',
   './icon-192.png', './icon-512.png',
