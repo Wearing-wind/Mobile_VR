@@ -42,6 +42,7 @@ sun.position.set(800, 1600, 900); glScene.add(sun);
 export const css = new CSS3DRenderer();
 $('#world').appendChild(css.domElement);
 export const gl = new THREE.WebGLRenderer({canvas: $('#gl'), alpha: true, antialias: true});
+if (S.DPR > 2) S.DPR = 2;                 // cap: 3x DPR stereo is a phone-killer
 gl.setPixelRatio(S.DPR); gl.setClearColor(0x000000, 0);
 gl.xr.enabled = true; gl.xr.setReferenceSpaceType('local-floor');
 export const xrBtn = VRButton.createButton(gl);
@@ -54,8 +55,19 @@ export function syncVrButtons(){
     if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
 }
-gl.xr.addEventListener('sessionstart', syncVrButtons);
-gl.xr.addEventListener('sessionend', syncVrButtons);
+gl.xr.addEventListener('sessionstart', () => {
+  gl.setPixelRatio(1);                       // one-eye pixel budget during XR
+  const w = document.getElementById('world'), h = document.getElementById('hands');
+  if (w) w.style.display = 'none';           // CSS3D DOM is dead weight inside XR
+  if (h) h.style.display = 'none';
+  syncVrButtons();
+});
+gl.xr.addEventListener('sessionend', () => {
+  gl.setPixelRatio(S.DPR);
+  const w = document.getElementById('world'), h = document.getElementById('hands');
+  if (w) w.style.display = ''; if (h) h.style.display = '';
+  syncVrButtons();
+});
 
 export function resize(){
   S.W = innerWidth; S.H = innerHeight;

@@ -1,9 +1,24 @@
 /* Mobile VR — HUD chrome: menu sheet, palm launcher ring, action registry. */
-import {$, ico, S} from './state.js?v=9';
+import {$, ico, S} from './state.js?v=10';
 
 export const acts = {};   // every module registers its actions here
 export const menu = $('#menu');
-export function toggleMenu(v){ menu.hidden = v === undefined ? !menu.hidden : !v; }
+
+/* ---------- micro-sfx: tiny glass blips on interaction ---------- */
+let actx;
+export function blip(f = 560, dur = .07, vol = .06){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + dur);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+  }catch{}
+}
+
+export function toggleMenu(v){ const opening = menu.hidden; menu.hidden = v === undefined ? !menu.hidden : !v; if (opening && !menu.hidden) blip(480); }
 
 export function run(b){
   b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 180);
@@ -35,6 +50,7 @@ ringEl.innerHTML = APPS.map(([n, ic, c, a, u], i) => {
 let ringOn = false, ringKeep = 0, ringX = 0, ringY = 0;
 export const ringVisible = () => ringOn;
 export function showRing(x, y){
+  blip(720);
   ringOn = true; ringKeep = 3.5; ringEl.hidden = false; ringX = x; ringY = y; ringAt(x, y, 1);
 }
 export function hideRing(){ ringOn = false; ringEl.hidden = true; }

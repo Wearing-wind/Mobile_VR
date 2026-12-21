@@ -1,14 +1,14 @@
 /* Mobile VR — app lifecycle: start flow, camera passthrough, main loop,
    session restore modal, layout persistence, PWA install, service worker. */
-import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP} from './state.js?v=9';
-import {acts, run, toggleMenu} from './ui.js?v=9';
-import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=9';
-import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=9';
-import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=9';
-import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=9';
+import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP} from './state.js?v=10';
+import {acts, run, toggleMenu} from './ui.js?v=10';
+import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=10';
+import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=10';
+import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=10';
+import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=10';
 import * as THREE from 'three';
-import {objAt} from './raycast.js?v=9';
-import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=9';
+import {objAt} from './raycast.js?v=10';
+import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=10';
 
 /* window chrome for every panel except the video (which has the transport bar) */
 for (const o of S.panels){
@@ -21,8 +21,13 @@ Object.assign(acts, {
   vrToggle: () => {
     if (gl.xr.isPresenting){ const s = gl.xr.getSession(); if (s) s.end(); return; }
     if (!navigator.xr) return toast('No WebXR headset detected. Flat passthrough stays the default; VR is ready when a headset is available.');
-    navigator.xr.isSessionSupported('immersive-vr').then(ok => {
-      if (ok) xrBtn.click(); else toast('No immersive VR headset detected. Flat passthrough stays the default.');
+    Promise.race([
+      navigator.xr.isSessionSupported('immersive-vr'),
+      new Promise(r => setTimeout(() => r('slow'), 4000))
+    ]).then(ok => {
+      if (ok === true) xrBtn.click();
+      else toast(ok === 'slow' ? 'VR check timed out — the headset did not answer. Flat mode kept.'
+                               : 'No immersive VR headset detected. Flat passthrough stays the default.');
     }).catch(() => toast('VR check failed here. Flat passthrough stays the default.'));
   },
   sound: () => {
@@ -266,4 +271,4 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 if (new URLSearchParams(location.search).get('debug') === '1') $('#diagBtn').hidden = false;
 window.__MVR_BOOTED = true;   // all listeners attached; the inline boot guard stands down
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js?v=9', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=10', {updateViaCache: 'none'}).catch(() => {});

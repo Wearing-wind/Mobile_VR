@@ -3,11 +3,11 @@
    smoothing, enter/exit pinch hysteresis, velocity-gated swipes,
    dwell click, palm/fist holds, two-hand scale. Single-camera-stream safe. */
 import * as THREE from 'three';
-import {S, $, cam, hx, dst, toScr, scrOf, toast} from './state.js?v=9';
-import {acts, run, ringTick, ringKeepAlive, showRing, ringAt, hideRing, toggleMenu} from './ui.js?v=9';
-import {pick, panelAt, objAt, drawBeam, onPanel} from './raycast.js?v=9';
-import {startDrag, dragTo, endDrag, twoHandScale, scalePanel2, resetScale2, dockPanels, undockPanels, focusToggle, NAMED} from './panels.js?v=9';
-import {strokes, penPoint} from './fx.js?v=9';
+import {S, $, cam, hx, dst, toScr, scrOf, toast} from './state.js?v=10';
+import {acts, run, ringTick, ringKeepAlive, showRing, ringAt, hideRing, toggleMenu, blip} from './ui.js?v=10';
+import {pick, panelAt, objAt, drawBeam, onPanel} from './raycast.js?v=10';
+import {startDrag, dragTo, endDrag, twoHandScale, scalePanel2, resetScale2, dockPanels, undockPanels, focusToggle, NAMED} from './panels.js?v=10';
+import {strokes, penPoint} from './fx.js?v=10';
 
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const PALM = [0, 1, 5, 9, 13, 17];
@@ -263,7 +263,7 @@ function handle(dt){
   const fist = hands.some(isFist);
   if (fist){
     fistT += dt;
-    if (fistT > .25 && (ringVisible() || !menuHidden() || S.docked.length)){ undockPanels(); hideRing(); toggleMenu(false); fistT = -1; }
+    if (fistT > .25 && (ringVisible() || !menuHidden() || S.docked.length)){ undockPanels(); blip(620, .1); hideRing(); toggleMenu(false); fistT = -1; }
   } else fistT = 0;
   // open palm (either hand) held still -> app ring; keep holding -> dock all panels
   const isOpen = Q => { const sz = dst(Q[0], Q[9]) || 1, e2 = (t, p) => dst(Q[0], Q[t]) > dst(Q[0], Q[p]) * 1.12;
@@ -273,7 +273,7 @@ function handle(dt){
     const psz = dst(PH[0], PH[9]) || 1;
     if (palmPos && dst(palmPos, PH[9]) < psz * .35) palmT += dt; else { palmT = 0; palmPos = PH[9]; }
     if (!ringVisible() && palmT > .45 && !palmDockLock) showRing(PH[9][0], PH[9][1] - psz * .3);
-    if (palmT > 1.15 && !palmDockLock){ hideRing(); dockPanels(); palmDockLock = true; }
+    if (palmT > 1.15 && !palmDockLock){ hideRing(); dockPanels(); blip(340, .12); palmDockLock = true; }
     if (ringVisible()){ ringAt(PH[9][0], PH[9][1] - psz * .3); ringKeepAlive(); }
   } else {
     palmT = 0; palmPos = null; palmDockLock = false;

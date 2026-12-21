@@ -1,10 +1,34 @@
 /* Mobile VR — world/3D layer: space environment, 3D objects, air drawing,
    pop game, weather, clock, snapshot. */
 import * as THREE from 'three';
-import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, dst, focal, toast} from './state.js?v=9';
-import {acts, toggleMenu, hideRing} from './ui.js?v=9';
-import {onPanel} from './raycast.js?v=9';
-import {q, NAMED, makePanel} from './panels.js?v=9';
+import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, dst, focal, toast} from './state.js?v=10';
+import {acts, toggleMenu, hideRing} from './ui.js?v=10';
+import {onPanel} from './raycast.js?v=10';
+import {q, NAMED, makePanel} from './panels.js?v=10';
+
+
+/* ---------- fireflies: living ambience, tinted by time of day ---------- */
+const FLN = 150, fGeo = new THREE.BufferGeometry();
+const fPos = new Float32Array(FLN * 3), fSeed = new Float32Array(FLN);
+for (let i = 0; i < FLN; i++){
+  fPos[i*3] = (Math.random() - .5) * 2600; fPos[i*3+1] = (Math.random() - .3) * 1500; fPos[i*3+2] = (Math.random() - .5) * 2600;
+  fSeed[i] = Math.random() * Math.PI * 2;
+}
+fGeo.setAttribute('position', new THREE.BufferAttribute(fPos, 3));
+const hrNow = new Date().getHours();
+const fMat = new THREE.PointsMaterial({
+  color: hrNow >= 6 && hrNow < 17 ? 0x9fe9ff : hrNow < 20 ? 0xffd27a : 0x6fb6ff,
+  size: 7, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true
+});
+glScene.add(new THREE.Points(fGeo, fMat));
+export function tickFlies(t){
+  for (let i = 0; i < FLN; i++){
+    const a = fSeed[i];
+    fPos[i*3+1] += Math.sin(t * .6 + a) * .35;
+    fPos[i*3]   += Math.cos(t * .4 + a) * .3;
+  }
+  fGeo.attributes.position.needsUpdate = true;
+}
 
 /* ---------- clock + weather panels ---------- */
 NAMED.clock = makePanel(`<div class="clk"><b class="t">--:--</b><span class="d"></span></div>`, 330, 'clockp');
@@ -80,6 +104,7 @@ export function addObject(kind){
   glScene.add(g); S.objects.push(g); toast(`${name} added. Pinch + hold to spin it`);
 }
 export function animObjects(dt, t){
+  tickFlies(t);
   for (const o of S.objects){
     if (o.userData.spin) o.rotation.y += dt * .5;
     const m = o.userData.moon; if (m) m.position.set(Math.cos(t * .8) * 260, Math.sin(t * .8) * 40, Math.sin(t * .8) * 260);

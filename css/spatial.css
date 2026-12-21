@@ -145,3 +145,20 @@ button .ic{margin-right:3px}
 
 #diagBox{position:fixed;left:8px;top:8px;z-index:20;max-width:calc(100% - 16px);margin:0;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.88);color:#5ee0ff;font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none}
 #diagBox[hidden]{display:none}
+
+/* ---------- GLASS v10: real material — layered light, not a flat tinted blur ---------- */
+:root{--glass:rgba(15,19,30,.55);--stroke:rgba(255,255,255,.22)}
+.panel,.hud-card,#menu,#dock,#chip,.tbar,#shot,.sess-card{
+  background-image:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 42%,rgba(255,255,255,.08));
+  background-color:var(--glass);
+  -webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(255,255,255,.07),inset 0 0 26px rgba(94,224,255,.06),0 24px 70px rgba(0,0,0,.55);
+  transition:box-shadow .2s,outline-color .15s;
+}
+.panel.held{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 2px rgba(94,224,255,.55),0 30px 90px rgba(0,0,0,.6)}
+.panel.aim{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 2px rgba(94,224,255,.35),0 24px 70px rgba(0,0,0,.55)}
+button{background-image:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border-color:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+button.flash{background-image:none;box-shadow:0 0 18px rgba(94,224,255,.6)}
+.app{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 28px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#go{background-image:linear-gradient(180deg,#8ce9ff,#4fd4f5);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 34px rgba(94,224,255,.35)}
+.kgo{background-image:linear-gradient(180deg,#8ce9ff,#4fd4f5)}
