@@ -1,6 +1,6 @@
 # Mobile VR — Overnight Build Report
 
-**Live site:** https://waibhavmehta.dpdns.org/ — currently serving **v22** (every file md5-verified against the repo after deploy).
+**Live site:** https://waibhavmehta.dpdns.org/ — currently serving **v23** (every file md5-verified against the repo after deploy).
 **Everything below is pushed to GitHub** (`Wearing-wind/Mobile_VR`, `main`) with one commit per milestone.
 
 ---
@@ -49,6 +49,9 @@ Menu → **Photo frame**: any photo becomes a **framed floating 3D picture** in 
 ### Performance protection (important for phones)
 **Adaptive governor**: if fps stays under 24 for 6s windows, the app degrades in gentle, announced steps — ambience pauses → glass rims pause → render resolution drops to 1×. Never recovers mid-session (no oscillation), full quality returns next launch.
 
+### Release glide — the physics story is complete
+Let go of a moving pane and it **coasts briefly along its last motion, then settles** — objects throw-spin, panes lean while dragged and glide on release. The room feels physical.
+
 ### Voice commands — talk to your room
 Menu → **Voice**: push-to-talk. Say "open youtube", "movie night", "work", "dashboard", "snapshot", "dock everything", "show weather", "space", "360"… — 17 phrases mapped to actions, with heard-phrase feedback. Needs Chrome (engine is built in).
 
@@ -69,7 +72,7 @@ DPR capped at 2, CSS3D DOM hidden during XR sessions, 4s timeout race on headset
 - Final state: `index.html`, `sw.js`, `css/*.css`, all 12 `js/*.js` modules at **v21**, service-worker cache name bumped in lockstep (`mobile-vr-v21`), every asset URL version-queried — the caching proxy can never serve a stale mix.
 
 ## End-to-end proof
-Final check ran against the **production site itself** (headless browser → https://waibhavmehta.dpdns.org): boot guard passes, Start completes, MediaPipe loads and inits from CDN on live, zero page/console errors, and all seven new actions (presets, 360, dual lens, voice, room tone, photo frame, snapshot) registered. **All 20 served files md5-verified against the repo.**
+Final checks ran against the **production site itself** (headless browser → https://waibhavmehta.dpdns.org): boot guard passes, Start completes, MediaPipe loads and inits from CDN on live, zero page/console errors, and all seven new actions (presets, 360, dual lens, voice, room tone, photo frame, snapshot) registered. **All 20 served files md5-verified against the repo.**
 
 ## What I couldn't test without your hands/phone
 - Real MediaPipe gesture behavior (palm dwell feel, peace-sign reliability, two-hand scale) — logic is gated and cooled down per the Meta HIG research, but **feel** needs your hands.
