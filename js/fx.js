@@ -1,11 +1,11 @@
 /* Mobile VR — world/3D layer: space environment, 3D objects, air drawing,
    pop game, weather, clock, snapshot. */
 import * as THREE from 'three';
-import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, fwd, place, dst, focal, toast} from './state.js?v=20';
-import {acts, toggleMenu, hideRing} from './ui.js?v=20';
-import {onPanel} from './raycast.js?v=20';
-import {q, NAMED, makePanel, getFlat, front, hidePanel, showPanel, panelVisible, layout} from './panels.js?v=20';
-import {tickGlass} from './glass.js?v=20';
+import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, fwd, place, dst, focal, toast} from './state.js?v=21';
+import {acts, toggleMenu, hideRing, blip} from './ui.js?v=21';
+import {onPanel} from './raycast.js?v=21';
+import {q, NAMED, makePanel, getFlat, front, hidePanel, showPanel, panelVisible, layout} from './panels.js?v=21';
+import {tickGlass} from './glass.js?v=21';
 
 
 /* ---------- fireflies: living ambience, tinted by time of day ---------- */
@@ -300,6 +300,42 @@ function snapshot(){
   };
 }
 
+/* ---------- photo frame: any photo becomes a floating 3D picture ---------- */
+export function photo3d(){
+  let inp = document.getElementById('photoFile');
+  if (!inp){
+    inp = document.createElement('input');
+    inp.type = 'file'; inp.id = 'photoFile'; inp.accept = 'image/*'; inp.style.display = 'none';
+    document.body.appendChild(inp);
+    inp.onchange = () => {
+      const file = inp.files && inp.files[0]; inp.value = '';
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const tex = new THREE.Texture(img);
+        tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true;
+        const H = 260, W = H * (img.naturalWidth / img.naturalHeight);
+        const g = new THREE.Group();
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(W + 16, H + 16, 8), std(0x1a2030, {roughness: .5, metalness: .3}));
+        frame.position.z = -5; g.add(frame);
+        const pic = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({map: tex}));
+        g.add(pic);
+        g.userData.isRoot = true; g.userData.spin = false;
+        const n = S.objects.length, dir = rayDir(S.W / 2, S.H / 2).applyAxisAngle(UP, ((n % 3) - 1) * .12);
+        g.position.copy(dir.normalize()).multiplyScalar(850);
+        glScene.add(g); S.objects.push(g);
+        URL.revokeObjectURL(url);
+        toast('Photo placed in your room. Pinch + hold to move it');
+        blip(760, .1);
+      };
+      img.onerror = () => toast('Could not read that image');
+      img.src = url;
+    };
+  }
+  inp.click();
+}
+
 /* ---------- scene presets: one-tap room transformations ---------- */
 function only(names){
   for (const [k, o] of Object.entries(NAMED)){
@@ -336,7 +372,7 @@ const PRESETS = {
 /* ---------- world / play actions ---------- */
 Object.assign(acts, {
   room: () => setWorld('room'), space: () => setWorld('space'), pMovie: PRESETS.movie, pWork: PRESETS.work,
-  pDash: PRESETS.dash, pAll: PRESETS.all,
+  pDash: PRESETS.dash, pAll: PRESETS.all, photo3d,
   worldT: () => setWorld(S.world === 'room' ? 'space' : 'room'),
   wxHere: () => { NAMED.wx.element.hidden = false; $('#bWx').textContent = 'Hide weather'; },
   wx: e => { NAMED.wx.element.hidden = !NAMED.wx.element.hidden; e.textContent = NAMED.wx.element.hidden ? 'Show weather' : 'Hide weather'; },

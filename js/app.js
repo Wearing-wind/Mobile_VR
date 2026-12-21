@@ -1,21 +1,21 @@
 /* Mobile VR — app lifecycle: start flow, camera passthrough, main loop,
    session restore modal, layout persistence, PWA install, service worker. */
-import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP, setCamTrack} from './state.js?v=20';
-import {acts, run, toggleMenu, showRing} from './ui.js?v=20';
-import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=20';
-import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=20';
-import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=20';
-import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=20';
-import {drawPano, loadSavedPano} from './pano360.js?v=20';
-import {tickPanels} from './panels.js?v=20';
-import {setGlassEnabled} from './glass.js?v=20';
-import {setAmbience3d} from './fx.js?v=20';
-import {dualLens} from './dual.js?v=20';
-import {ambienceRestore} from './ambience.js?v=20';
-import {tickGlass} from './glass.js?v=20';
+import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP, setCamTrack} from './state.js?v=21';
+import {acts, run, toggleMenu, showRing} from './ui.js?v=21';
+import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=21';
+import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=21';
+import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=21';
+import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=21';
+import {drawPano, loadSavedPano} from './pano360.js?v=21';
+import {tickPanels} from './panels.js?v=21';
+import {setGlassEnabled} from './glass.js?v=21';
+import {setAmbience3d} from './fx.js?v=21';
+import {dualLens} from './dual.js?v=21';
+import {ambienceRestore} from './ambience.js?v=21';
+import {tickGlass} from './glass.js?v=21';
 import * as THREE from 'three';
-import {objAt} from './raycast.js?v=20';
-import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=20';
+import {objAt} from './raycast.js?v=21';
+import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=21';
 
 /* window chrome for every panel except the video (which has the transport bar) */
 for (const o of S.panels){
@@ -339,4 +339,4 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 if (new URLSearchParams(location.search).get('debug') === '1') $('#diagBtn').hidden = false;
 window.__MVR_BOOTED = true;   // all listeners attached; the inline boot guard stands down
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js?v=20', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=21', {updateViaCache: 'none'}).catch(() => {});

@@ -3,11 +3,11 @@
    smoothing, enter/exit pinch hysteresis, velocity-gated swipes,
    dwell click, palm/fist holds, two-hand scale. Single-camera-stream safe. */
 import * as THREE from 'three';
-import {S, $, cam, hx, dst, toScr, scrOf, toast} from './state.js?v=20';
-import {acts, run, ringTick, ringKeepAlive, showRing, ringAt, hideRing, toggleMenu, blip} from './ui.js?v=20';
-import {pick, panelAt, objAt, drawBeam, onPanel} from './raycast.js?v=20';
-import {startDrag, dragTo, endDrag, twoHandScale, scalePanel2, resetScale2, dockPanels, undockPanels, focusToggle, NAMED} from './panels.js?v=20';
-import {strokes, penPoint} from './fx.js?v=20';
+import {S, $, cam, hx, dst, toScr, scrOf, toast} from './state.js?v=21';
+import {acts, run, ringTick, ringKeepAlive, showRing, ringAt, hideRing, toggleMenu, blip} from './ui.js?v=21';
+import {pick, panelAt, objAt, drawBeam, onPanel} from './raycast.js?v=21';
+import {startDrag, dragTo, endDrag, twoHandScale, scalePanel2, resetScale2, dockPanels, undockPanels, focusToggle, NAMED} from './panels.js?v=21';
+import {strokes, penPoint} from './fx.js?v=21';
 
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const PALM = [0, 1, 5, 9, 13, 17];
@@ -150,7 +150,7 @@ function drawHand(P, size){
 const cur = {x: 0, y: 0, on: false};
 let hoverEl = null, pend = null;
 const PINCH_IN = .3, PINCH_OUT = .45; let pdSmooth = 1;
-let palmT = 0, palmPos = null, palmLock = false, palmDockLock = false, fistT = 0;
+let palmT = 0, palmPos = null, palmLock = false, palmDockLock = false, fistT = 0, peaceT = 0, peaceFired = false;
 let palmLockT = 0, palmHoldT = 0;
 let dwellEl = null, dwellT = 0, dwellDone = null;
 let lastPinch = {o: null, t: 0}, playTimer = 0;
@@ -294,6 +294,22 @@ function handle(dt){
     if (palmDockLock){ palmDockLock = false; palmLockT = 1.4; }   // re-arm gate after dock
     palmT = 0; palmPos = null;
   }
+
+  // ✌️ peace sign (index+middle up, ring+pinky folded), held 0.8s -> snapshot
+  const isPeace = Q => {
+    const sz = dst(Q[0], Q[9]) || 1;
+    const up = (t, p) => dst(Q[0], Q[t]) > dst(Q[0], Q[p]) * 1.3;
+    const down = (t, p) => dst(Q[0], Q[t]) < dst(Q[0], Q[p]) * 1.02;
+    return up(8, 6) && up(12, 10) && down(16, 14) && down(20, 18);
+  };
+  const peace = hands.some(isPeace);
+  if (peace && !S.pinching){
+    peaceT += dt;
+    if (peaceT > .8 && !peaceFired){
+      peaceFired = true; palmLockT = Math.max(palmLockT, 1.2);
+      try { const sb = document.querySelector('[data-act="snap"]'); if (sb) run(sb); } catch {}
+    }
+  } else { peaceT = 0; peaceFired = false; }
 
   // laser beam + reticle (raycast pointer)
   detectSwipe(now);
