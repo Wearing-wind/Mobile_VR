@@ -1,11 +1,11 @@
 /* Mobile VR — world/3D layer: space environment, 3D objects, air drawing,
    pop game, weather, clock, snapshot. */
 import * as THREE from 'three';
-import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, dst, focal, toast} from './state.js?v=18';
-import {acts, toggleMenu, hideRing} from './ui.js?v=18';
-import {onPanel} from './raycast.js?v=18';
-import {q, NAMED, makePanel, getFlat} from './panels.js?v=18';
-import {tickGlass} from './glass.js?v=18';
+import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, fwd, place, dst, focal, toast} from './state.js?v=19';
+import {acts, toggleMenu, hideRing} from './ui.js?v=19';
+import {onPanel} from './raycast.js?v=19';
+import {q, NAMED, makePanel, getFlat, front, hidePanel, showPanel, panelVisible, layout} from './panels.js?v=19';
+import {tickGlass} from './glass.js?v=19';
 
 
 /* ---------- fireflies: living ambience, tinted by time of day ---------- */
@@ -32,7 +32,11 @@ export function tickFlies(t){
 }
 
 /* ---------- clock + weather panels ---------- */
-NAMED.clock = makePanel(`<div class="clk"><b class="t">--:--</b><span class="d"></span></div>`, 330, 'clockp');
+NAMED.clock = makePanel(`<div class="clk"><div class="clkTop"><b class="t">--:--</b>
+  <svg class="clkRing" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="3"/>
+  <circle class="clkArc" cx="20" cy="20" r="16" fill="none" stroke="#5ee0ff" stroke-width="3" stroke-linecap="round"
+    stroke-dasharray="100.5" stroke-dashoffset="100.5" transform="rotate(-90 20 20)"/></svg></div>
+  <span class="d"></span></div>`, 330, 'clockp');
 NAMED.wx = makePanel(`<div class="wx"><div class="wxTop"><b class="wxT">--°</b><span class="wxI">${ico('i-cloud-sun')}</span></div>
   <div id="wxC" class="wxC">Getting weather…</div><div class="sub wxL"></div><div class="hrs wxH"></div></div>`, 380, 'wxp');
 
@@ -257,6 +261,9 @@ export function tickClock(){
   const d = new Date(), clk = NAMED.clock;
   q(clk, '.t').textContent = d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
   q(clk, '.d').textContent = d.toLocaleDateString([], {weekday: 'long', day: 'numeric', month: 'short'});
+  // seconds arc: the clock breathes through each minute
+  const s = d.getSeconds() + d.getMilliseconds() / 1000;
+  q(clk, '.clkArc').style.strokeDashoffset = (100.5 * (1 - s / 60)).toFixed(2);
 }
 
 /* ---------- snapshot: room + screens + 3D + drawings in one picture ---------- */
@@ -291,9 +298,43 @@ function snapshot(){
   };
 }
 
+/* ---------- scene presets: one-tap room transformations ---------- */
+function only(names){
+  for (const [k, o] of Object.entries(NAMED)){
+    if (!o || !o.element) continue;
+    if (names.includes(k)) showPanel(o); else hidePanel(o);
+  }
+}
+const PRESETS = {
+  movie: () => {
+    only(['vid', 'info']);
+    front(NAMED.vid); NAMED.vid.userData.dist = 1500;
+    place(NAMED.vid, fwd(), 1500);
+    toast('Movie night — pinch Play, tap Sound');
+  },
+  work: () => {
+    only(['web', 'notesPanel', 'kb', 'info']);
+    layout();
+    front(NAMED.web, .05); front(NAMED.notesPanel, -.02, .55);
+    toast('Work setup ready');
+  },
+  dash: () => {
+    only(['clock', 'wx', 'stocks', 'info']);
+    layout();
+    front(NAMED.stocks, .1, -.6);
+    toast('Dashboard up');
+  },
+  all: () => {
+    for (const o of Object.values(NAMED)) if (o && o.element) showPanel(o);
+    layout();
+    toast('Everything back in front of you');
+  }
+};
+
 /* ---------- world / play actions ---------- */
 Object.assign(acts, {
-  room: () => setWorld('room'), space: () => setWorld('space'),
+  room: () => setWorld('room'), space: () => setWorld('space'), pMovie: PRESETS.movie, pWork: PRESETS.work,
+  pDash: PRESETS.dash, pAll: PRESETS.all,
   worldT: () => setWorld(S.world === 'room' ? 'space' : 'room'),
   wxHere: () => { NAMED.wx.element.hidden = false; $('#bWx').textContent = 'Hide weather'; },
   wx: e => { NAMED.wx.element.hidden = !NAMED.wx.element.hidden; e.textContent = NAMED.wx.element.hidden ? 'Show weather' : 'Hide weather'; },

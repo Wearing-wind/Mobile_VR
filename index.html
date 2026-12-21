@@ -10,8 +10,8 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-<link rel="stylesheet" href="./css/spatial.css?v=18">
-<link rel="stylesheet" href="./css/panels.css?v=18">
+<link rel="stylesheet" href="./css/spatial.css?v=19">
+<link rel="stylesheet" href="./css/panels.css?v=19">
 <title>Mobile VR</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -99,6 +99,7 @@
     <h3>YouTube link</h3>
     <div class="row"><input id="url" class="vinput" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button data-act="load">Play</button></div>
     <h3>Tools</h3>
+    <div class="row"><span class="rowlab">Presets</span><button data-act="pMovie">Movie night</button><button data-act="pWork">Work</button><button data-act="pDash">Dashboard</button><button data-act="pAll">All</button></div>
     <div class="row"><button data-act="recenter">Bring all here</button><button data-act="resetLayout">Reset layout</button><button data-act="keepDraw" id="bKeep">Keep drawings: Off</button><button data-act="clearDraw">Clear drawings</button><button data-act="clearObj">Remove 3D objects</button><button data-act="skel">Hide hands</button><button data-act="swapLR">Swap hands</button><button data-act="beep">Sound test</button></div>
     <div class="row"><button data-act="vrToggle" id="menuVr" aria-pressed="false">VR mode: Off</button><button data-act="close">Close menu</button></div>
   </div>
@@ -188,6 +189,6 @@
   });
 })();
 </script>
-<script type="module" src="./js/app.js?v=18"></script>
+<script type="module" src="./js/app.js?v=19"></script>
 </body>
 </html>
