@@ -2,8 +2,8 @@
    Backs up and restores your whole room state (panel layout, notes, gesture
    tuning, ring usage, YouTube queue/history, game best) so nothing is lost
    when you clear browser data or switch phones. Auto-backs-up quietly. */
-import {S, $, toast} from './state.js?v=26';
-import {acts, blip} from './ui.js?v=26';
+import {S, $, toast} from './state.js?v=27';
+import {acts, blip} from './ui.js?v=27';
 
 const KEYS = ['skv-layout-v1', 'skv-notes-v1', 'skv-tune-v1', 'skv-appuse-v1',
   'mobile_vr_yt_queue', 'mobile_vr_yt_hist', 'mobile_vr_yt_auto', 'mobile_vr_yt_loop',

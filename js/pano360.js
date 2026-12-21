@@ -1,9 +1,9 @@
 /* Mobile VR — "My 360": equirect panorama world (photo or video), drawn strip-by-strip
    through the same gyro-driven camera the panels use, persisted in IndexedDB. */
-import {S, $, cam, camera, rayDir, env, toast} from './state.js?v=26';
-import {mediaList, mediaUpload} from './cloud.js?v=26';
-import {setWorld} from './fx.js?v=26';
-import {acts, blip} from './ui.js?v=26';
+import {S, $, cam, camera, rayDir, env, toast} from './state.js?v=27';
+import {mediaList, mediaUpload} from './cloud.js?v=27';
+import {setWorld} from './fx.js?v=27';
+import {acts, blip} from './ui.js?v=27';
 
 let src = null;            // Image | HTMLVideoElement
 let lastFile = null;       // for optional gallery upload
@@ -165,6 +165,16 @@ export function drawPano(){
   }
 }
 const THREEclamp = v => Math.max(-.999, Math.min(.999, v));
+
+/* ---------- open 360 files straight from the phone's Files/Gallery app ---------- */
+if ('launchQueue' in window){
+  launchQueue.setConsumer(async params => {
+    if (!params.files || !params.files.length) return;
+    const f = params.files[0];
+    lastFile = f;
+    applyBlob(f); savePanoBlob(f);
+  });
+}
 
 /* ---------- actions ---------- */
 if (new URLSearchParams(location.search).has('debug'))
