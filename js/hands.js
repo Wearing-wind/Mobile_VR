@@ -3,11 +3,11 @@
    smoothing, enter/exit pinch hysteresis, velocity-gated swipes,
    dwell click, palm/fist holds, two-hand scale. Single-camera-stream safe. */
 import * as THREE from 'three';
-import {S, $, cam, hx, dst, toScr, scrOf, toast} from './state.js?v=22';
-import {acts, run, ringTick, ringKeepAlive, showRing, ringAt, hideRing, toggleMenu, blip} from './ui.js?v=22';
-import {pick, panelAt, objAt, drawBeam, onPanel} from './raycast.js?v=22';
-import {startDrag, dragTo, endDrag, twoHandScale, scalePanel2, resetScale2, dockPanels, undockPanels, focusToggle, NAMED} from './panels.js?v=22';
-import {strokes, penPoint} from './fx.js?v=22';
+import {S, $, cam, hx, dst, toScr, scrOf, toast} from './state.js?v=23';
+import {acts, run, ringTick, ringKeepAlive, showRing, ringAt, hideRing, toggleMenu, blip} from './ui.js?v=23';
+import {pick, panelAt, objAt, drawBeam, onPanel} from './raycast.js?v=23';
+import {startDrag, dragTo, endDrag, twoHandScale, scalePanel2, resetScale2, dockPanels, undockPanels, focusToggle, NAMED} from './panels.js?v=23';
+import {strokes, penPoint} from './fx.js?v=23';
 
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const PALM = [0, 1, 5, 9, 13, 17];

@@ -2,7 +2,7 @@
    The beam is drawn from the tracked palm to the smoothed cursor with a
    reticle at the target; hovering panels/buttons lights it cyan. */
 import * as THREE from 'three';
-import {S, camera, scrOf} from './state.js?v=22';
+import {S, camera, scrOf} from './state.js?v=23';
 
 const ray = new THREE.Raycaster();
 

@@ -2,8 +2,8 @@
    touch-flat mode, and iframe pause/unmount so hidden panels never starve
    the camera/gesture FPS. */
 import * as THREE from 'three';
-import {CSS3DObject, $, S, UP, scene, css, fwd, flatFwd, place, rayDir, scrOf, toast} from './state.js?v=22';
-import {toggleMenu, hideRing, acts} from './ui.js?v=22';
+import {CSS3DObject, $, S, UP, scene, css, fwd, flatFwd, place, rayDir, scrOf, toast} from './state.js?v=23';
+import {toggleMenu, hideRing, acts} from './ui.js?v=23';
 
 export const q = (o, s) => o.element.querySelector(s);
 export const NAMED = S.NAMED;
@@ -87,7 +87,18 @@ export function startDrag(kind, o, x, y){
 }
 export function endDrag(){
   if (!S.drag) return;
-  if (S.drag.kind === 'panel') S.drag.o.element.classList.remove('held');
+  if (S.drag.kind === 'panel'){
+    const o = S.drag.o;
+    o.element.classList.remove('held');
+    // release glide: the pane coasts briefly along its last motion, decaying to rest
+    if (S.drag.dx !== undefined){
+      const sp = Math.hypot(S.drag.dx, S.drag.dy);
+      if (sp > 3){
+        const sx = S.drag.px + S.drag.ox, sy = S.drag.py + S.drag.oy;
+        o.userData.glide = {x: sx, y: sy, nx: S.drag.dx / sp, ny: S.drag.dy / sp, v: Math.min(sp, 24)};
+      }
+    }
+  }
   else {
     const o = S.drag.o;
     o.userData.spinVel = {y: THREE.MathUtils.clamp(S.drag.vy || 0, -.25, .25), x: THREE.MathUtils.clamp(S.drag.vx || 0, -.2, .2)};
@@ -101,7 +112,7 @@ export function dragTo(x, y){
     place(o, rayDir(x + S.drag.ox, y + S.drag.oy), o.userData.dist);
     // visionOS-style lean: the pane tilts opposite to its motion, then springs back
     const vx = x - (S.drag.px ?? x), vy = y - (S.drag.py ?? y);
-    S.drag.px = x; S.drag.py = y;
+    S.drag.px = x; S.drag.py = y; S.drag.dx = vx; S.drag.dy = vy;
     const u = o.userData;
     u.tilt = u.tilt || {x: 0, z: 0};
     u.tilt.z = THREE.MathUtils.clamp(u.tilt.z * .7 - vx * .0022, -.14, .14);
@@ -130,10 +141,17 @@ export function scalePanel2(o, span){
 }
 export function resetScale2(){ scale2 = null; }
 
-/* per-frame: decay drag tilt back to rest */
+/* per-frame: decay drag tilt back to rest + release glide */
 export function tickPanels(){
   for (const o of S.panels){
-    const u = o.userData; if (!u || !u.tilt) continue;
+    const u = o.userData;
+    if (u && u.glide){
+      const g = u.glide;
+      g.x += g.nx * g.v; g.y += g.ny * g.v; g.v *= .82;
+      if (g.v < .6) u.glide = null;
+      else place(o, rayDir(g.x, g.y), o.userData.dist);
+    }
+    if (!u || !u.tilt) continue;
     u.tilt.x *= .86; u.tilt.z *= .86;
     if (Math.abs(u.tilt.x) < .0015 && Math.abs(u.tilt.z) < .0015){ u.tilt = null; continue; }
     if (u.baseRX !== undefined){ o.rotation.x = u.baseRX + u.tilt.x; o.rotation.z = u.baseRZ + u.tilt.z; }
