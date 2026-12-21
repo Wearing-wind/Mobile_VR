@@ -52,7 +52,7 @@ document.addEventListener('dblclick', e => {
   const p = e.target.closest('.panel'); if (p) focusToggle(p._obj);
 });
 document.addEventListener('pointerdown', e => {
-  if (e.target.closest('[data-act],input,iframe,#menu,.tbar,#rail')) return;
+  if (e.target.closest('[data-act],input,iframe,#menu,.tbar')) return;
   const p = e.target.closest('.panel');
   if (p) startDrag('panel', p._obj, e.clientX, e.clientY);
   else { const o = objAt(e.clientX, e.clientY); if (!o) return; startDrag('obj', o, e.clientX, e.clientY); }

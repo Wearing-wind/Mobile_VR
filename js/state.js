@@ -49,7 +49,7 @@ xrBtn.id = 'xrBtn'; xrBtn.style.display = 'none'; document.body.appendChild(xrBt
 
 export function syncVrButtons(){
   const on = gl.xr.isPresenting;
-  for (const id of ['vrBtn', 'menuVr', 'railVr']){
+  for (const id of ['vrBtn', 'menuVr']){
     const b = document.getElementById(id);
     if (b) b.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
