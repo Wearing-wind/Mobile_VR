@@ -2,8 +2,8 @@
    touch-flat mode, and iframe pause/unmount so hidden panels never starve
    the camera/gesture FPS. */
 import * as THREE from 'three';
-import {CSS3DObject, $, S, UP, scene, css, fwd, flatFwd, place, rayDir, scrOf, toast} from './state.js?v=11';
-import {toggleMenu, hideRing, acts} from './ui.js?v=11';
+import {CSS3DObject, $, S, UP, scene, css, fwd, flatFwd, place, rayDir, scrOf, toast} from './state.js?v=12';
+import {toggleMenu, hideRing, acts} from './ui.js?v=12';
 
 export const q = (o, s) => o.element.querySelector(s);
 export const NAMED = S.NAMED;
@@ -21,7 +21,7 @@ NAMED.info = makePanel(`
 
 export function makePanel(html, w, cls, dist){
   const el = document.createElement('div');
-  el.className = 'panel ' + (cls || ''); el.style.width = w + 'px'; el.innerHTML = html;
+  el.className = 'panel spawn ' + (cls || ''); el.style.width = w + 'px'; el.innerHTML = html;
   const o = new CSS3DObject(el); o.userData.dist = dist || 1600; el._obj = o;
   scene.add(o); S.panels.push(o); return o;
 }
@@ -43,12 +43,18 @@ export function resumePanel(o){
 }
 export function hidePanel(o){
   if (o.element.hidden) return;
-  o.element.hidden = true;
-  if (o === NAMED.vid){ if (S.onVidPause) S.onVidPause(); return; }
-  pausePanel(o);
-  if (o.element.classList.contains('held')) o.element.classList.remove('held');
+  if (o === NAMED.vid){ if (S.onVidPause) S.onVidPause(); o.element.hidden = true; return; }
+  o.element.classList.remove('spawn'); o.element.classList.add('docking');
+  setTimeout(() => {
+    o.element.classList.remove('docking'); o.element.hidden = true; pausePanel(o);
+    if (o.element.classList.contains('held')) o.element.classList.remove('held');
+  }, 230);
 }
-export function showPanel(o){ if (!o.element.hidden) return; resumePanel(o); o.element.hidden = false; }
+export function showPanel(o){
+  if (!o.element.hidden) return;
+  resumePanel(o); o.element.hidden = false;
+  o.element.classList.remove('spawn'); void o.element.offsetWidth; o.element.classList.add('spawn');
+}
 export function panelVisible(o){ return !o.element.hidden && o.element.style.visibility !== 'hidden'; }
 
 /* ---------- placement ---------- */

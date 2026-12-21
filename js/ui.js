@@ -1,5 +1,5 @@
 /* Mobile VR — HUD chrome: menu sheet, palm launcher ring, action registry. */
-import {$, ico, S} from './state.js?v=11';
+import {$, ico, S} from './state.js?v=12';
 
 export const acts = {};   // every module registers its actions here
 export const menu = $('#menu');
@@ -42,23 +42,44 @@ const APPS = [
   ['Settings', ico('i-gear'), '#6b7285', 'menu']
 ];
 const ringEl = $('#ring');
-ringEl.innerHTML = APPS.map(([n, ic, c, a, u], i) => {
-  const ang = -Math.PI / 2 + i * Math.PI * 2 / APPS.length, R = 152;
-  return `<button class="app" data-act="${a}" ${u ? `data-u="${u}"` : ''} style="--tint:${c};animation-delay:${i * 18}ms">${ic}<span>${n}</span></button>`;
-}).join('') + `<button class="app rclose" data-act="ringClose" style="--tint:#8a92a8">${ico('i-close')}<span>Close</span></button>`;
+const hub = document.createElement('div');
+hub.className = 'ring-hub';
+hub.innerHTML = `<span class="ring-hub-label">Open palm</span>`;
+ringEl.appendChild(hub);
+ringEl.innerHTML += APPS.map(([n, ic, c, a, u], i) => {
+  const ang = -Math.PI / 2 + i * Math.PI * 2 / APPS.length, R = 168;
+  return `<button class="app" data-act="${a}" ${u ? `data-u="${u}"` : ''} data-name="${n}" style="--tint:${c};--i:${i};--d:${60 + i * 26}ms;left:${(Math.cos(-Math.PI / 2 + i * Math.PI * 2 / APPS.length) * 168).toFixed(1)}px;top:${(Math.sin(-Math.PI / 2 + i * Math.PI * 2 / APPS.length) * 168).toFixed(1)}px">${ic}<span>${n}</span></button>`;
+}).join('') + `<button class="app rclose" data-act="ringClose" data-name="Close" style="--tint:#8a92a8;--i:${APPS.length};--d:${60 + APPS.length * 26}ms;left:0;top:0">${ico('i-close')}<span>Close</span></button>`;
+
+/* nearest-app highlight: laser / finger hover lights the bubble and names it in the hub */
+ringEl.addEventListener('pointerover', e => {
+  const b = e.target.closest('.app'); if (!b) return;
+  ringEl.querySelectorAll('.app.hot').forEach(x => x.classList.remove('hot'));
+  b.classList.add('hot');
+  hub.querySelector('.ring-hub-label').textContent = b.dataset.name || '';
+  blip(880, .05, .035);
+});
 
 let ringOn = false, ringKeep = 0, ringX = 0, ringY = 0;
 export const ringVisible = () => ringOn;
 export function showRing(x, y){
   blip(720);
-  ringOn = true; ringKeep = 3.5; ringEl.hidden = false; ringX = x; ringY = y; ringAt(x, y, 1);
+  ringOn = true; ringKeep = 3.5; ringX = x; ringY = y;
+  ringEl.hidden = false; ringEl.classList.remove('out'); void ringEl.offsetWidth; ringEl.classList.add('in');
+  ringAt(x, y, 1);
 }
-export function hideRing(){ ringOn = false; ringEl.hidden = true; }
+export function hideRing(){
+  if (ringOn){ blip(420, .06, .04); }
+  ringOn = false; ringEl.classList.remove('in'); ringEl.classList.add('out');
+  setTimeout(() => { if (!ringOn) ringEl.hidden = true; }, 240);
+}
 export function ringAt(x, y, k = .35){
-  const R = 185;
+  const R = 205;
   x = Math.min(Math.max(x, R), S.W - R); y = Math.min(Math.max(y, R + 40), S.H - R - 20);
   ringX += (x - ringX) * k; ringY += (y - ringY) * k;
-  ringEl.style.transform = `translate(${ringX}px,${ringY}px)`;
+  // shrink the whole ring on small viewports so no bubble ever clips
+  const fit = Math.min(1, (S.H - 96) / 470, (S.W - 30) / 470);
+  ringEl.style.transform = `translate(${ringX}px,${ringY}px) scale(${fit.toFixed(3)})`;
 }
 export function ringTick(dt){
   if (ringOn){ ringKeep -= dt; if (ringKeep <= 0) hideRing(); }

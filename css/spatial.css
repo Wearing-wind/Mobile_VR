@@ -78,11 +78,32 @@ textarea.vinput{min-height:170px;padding:12px 14px;line-height:1.4}
 .pctl button{width:80px;min-height:80px;padding:0;font-size:40px;background:var(--glass)}
 #flatBar{top:auto;bottom:max(92px,calc(env(safe-area-inset-bottom) + 84px))}
 #ring{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;will-change:transform}
-.app{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;min-height:0;padding:0;border-radius:50%;font-size:26px;border:2px solid rgba(255,255,255,.3);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
-.app span{display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000}
-.rclose{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:22px}
-.app.hover{transform:scale(1.18);border-color:#fff;z-index:2}.app.hover span{display:block;font-size:15px;background:rgba(0,0,0,.7);padding:3px 8px;border-radius:8px}
+#ring.in{animation:ringIn .42s cubic-bezier(.3,1.5,.45,1) both}
+#ring.out{animation:ringOut .22s ease-in both}
+@keyframes ringIn{from{scale:.35;opacity:0}60%{scale:1.07}to{scale:1;opacity:1}}
+@keyframes ringOut{to{scale:.55;opacity:0}}
+/* centre hub: names the bubble you're pointing at */
+.ring-hub{position:absolute;left:0;top:0;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),rgba(255,255,255,.05) 55%,transparent),rgba(10,14,24,.35);
+  -webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 22px rgba(0,0,0,.35);
+  display:grid;place-items:center;animation:pop .4s cubic-bezier(.2,1.4,.4,1) both}
+.ring-hub-label{font-size:10.5px;font-weight:600;color:#cdd8ee;text-align:center;max-width:64px;line-height:1.2;letter-spacing:.02em}
+/* app bubbles: frosted glass circles with tinted inner glow */
+.app{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;min-height:0;padding:0;border-radius:50%;font-size:26px;color:#fff;
+  border:1px solid rgba(255,255,255,.28);background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--tint) 38%,rgba(255,255,255,.14)),color-mix(in srgb,var(--tint) 14%,rgba(12,16,26,.5)) 70%);
+  -webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -8px 14px rgba(0,0,0,.25),0 10px 26px rgba(0,0,0,.45),0 0 0 0 color-mix(in srgb,var(--tint) 55%,transparent);
+  animation:pop .5s cubic-bezier(.3,1.55,.4,1) both,breathe 5.2s ease-in-out infinite;animation-delay:var(--d,0ms),calc(var(--i,0)*.42s);transition:box-shadow .18s,transform .18s,border-color .18s}
+.app span{display:none;position:absolute;top:66px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000}
+.rclose{width:56px;height:56px;margin:-28px 0 0 -28px;font-size:22px}
+.app.hot,.app.hover{transform:scale(1.22);border-color:rgba(255,255,255,.9);z-index:2;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 34px rgba(0,0,0,.5),0 0 22px 2px color-mix(in srgb,var(--tint) 60%,transparent)}
+.app.hot span,.app.hover span{display:block;font-size:15px;background:rgba(0,0,0,.72);padding:3px 8px;border-radius:8px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 @keyframes pop{from{transform:scale(0);opacity:0}}
+@keyframes breathe{0%,100%{translate:0 0}50%{translate:0 -3px}}
+/* flash feedback when a ring item is clicked */
+.app.flash{box-shadow:0 0 0 4px color-mix(in srgb,var(--tint) 65%,transparent),0 0 30px 6px color-mix(in srgb,var(--tint) 45%,transparent)}
 .kout{min-height:60px;background:rgba(0,0,0,.45);border:1px solid var(--stroke);border-radius:14px;padding:12px 18px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow:hidden}
 .kout .ktext{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;unicode-bidi:plaintext}
 .kout .ktarget{font-size:12px;color:#9fb0cc;text-transform:uppercase;letter-spacing:.08em;flex:none}
@@ -101,10 +122,16 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 .sw.sel{border-color:#fff}
 #score{font:700 22px/54px inherit;padding:0 10px}
 #toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
-#start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#12324a 0%,#05070c 60%)}
-#start .card{max-width:440px;text-align:left}
-#start h1{font-size:46px;line-height:1.02;margin:0 0 12px;letter-spacing:-.02em}
-#start h1 span{color:var(--acc)}
+#start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#12324a 0%,#05070c 60%)}
+/* ambient depth: slow drifting light orbs behind the card */
+#start::before,#start::after{content:'';position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none}
+#start::before{width:46vmin;height:46vmin;left:-12vmin;top:-8vmin;background:radial-gradient(circle,#1d6ea8,transparent 70%);animation:orbA 14s ease-in-out infinite alternate}
+#start::after{width:52vmin;height:52vmin;right:-14vmin;bottom:-16vmin;background:radial-gradient(circle,#6a3fb0,transparent 70%);animation:orbB 18s ease-in-out infinite alternate}
+@keyframes orbA{to{transform:translate(9vmin,7vmin) scale(1.15)}}
+@keyframes orbB{to{transform:translate(-8vmin,-9vmin) scale(.9)}}
+#start .card{max-width:440px;text-align:left;position:relative;z-index:1;animation:panelIn .6s cubic-bezier(.3,1.3,.4,1) both}
+#start h1{font-size:46px;line-height:1.02;margin:0 0 12px;letter-spacing:-.02em;background:linear-gradient(100deg,#eaf6ff 20%,#7fd8ff 55%,#b48cff 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#start h1 span{background:inherit;-webkit-background-clip:text;background-clip:text}
 #start p{color:#c3cce0;margin:0 0 14px;font-size:17px}
 #start ul{margin:0 0 22px;padding-left:20px;color:#c3cce0}
 #go{width:100%;min-height:58px;font-size:19px;background:var(--acc);color:#001018;border:0}
@@ -159,6 +186,13 @@ button .ic{margin-right:3px}
 .panel.aim{box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 2px rgba(94,224,255,.35),0 24px 70px rgba(0,0,0,.55)}
 button{background-image:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border-color:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
 button.flash{background-image:none;box-shadow:0 0 18px rgba(94,224,255,.6)}
-.app{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 28px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* panel spawn / dock animations (spatial feel) */
+.panel.spawn{animation:panelIn .46s cubic-bezier(.3,1.4,.4,1) both}
+@keyframes panelIn{from{opacity:0;translate:0 26px;scale:.92}to{opacity:1;translate:0 0;scale:1}}
+.panel.docking{animation:panelOut .24s ease-in both}
+@keyframes panelOut{to{opacity:0;scale:.62;translate:0 40px}}
+.panel.held{box-shadow:0 22px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.22) inset}
+
+@media (prefers-reduced-motion: reduce){#ring.in,.app,.panel.spawn{animation:none}}
 #go{background-image:linear-gradient(180deg,#8ce9ff,#4fd4f5);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 12px 34px rgba(94,224,255,.35)}
 .kgo{background-image:linear-gradient(180deg,#8ce9ff,#4fd4f5)}
