@@ -4,6 +4,22 @@ Mobile VR turns a phone into a small mixed-reality headset using only the browse
 
 Everything is static: there is no build step and no backend. The app loads a few libraries and widgets from public CDNs at runtime, so an internet connection is needed for the full experience.
 
+## Project layout (v8)
+
+- `index.html` — semantic shell only (HUD, dock, left rail, start screen, session modal)
+- `cast.html` — desktop cast OTP screen (unchanged flow)
+- `css/spatial.css` — glass base, HUD, dock, rail, start screen, modal
+- `css/panels.css` — floating windows, transport bar, keyboard, radial ring
+- `js/state.js` — shared state, renderers, camera math
+- `js/app.js` — lifecycle, main loop, session restore, PWA install
+- `js/hands.js` — MediaPipe tracking, One Euro smoothing, gesture state machine
+- `js/raycast.js` — laser-pointer beam, reticle, panel/object hit-testing
+- `js/panels.js` — panel manager: drag/scale/dock, iframe pause/unmount
+- `js/youtube.js` — embed + transport HUD, queue/history (`window.VR_API_BASE` optional sync hook)
+- `js/screens.js` — browser, AR notes, keyboard, Spotify, markets, desktop cast
+- `js/fx.js` — space world, 3D objects, air draw, game, weather, clock, snapshot
+- `sw.js` — network-first service worker (cache `mobile-vr-v8`)
+
 ## What you get
 
 - **Camera passthrough** or a starfield "space" world.

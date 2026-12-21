@@ -1,0 +1,265 @@
+/* Mobile VR — world/3D layer: space environment, 3D objects, air drawing,
+   pop game, weather, clock, snapshot. */
+import * as THREE from 'three';
+import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, dst, focal, toast} from './state.js';
+import {acts, toggleMenu, hideRing} from './ui.js';
+import {onPanel} from './raycast.js';
+import {q, NAMED, makePanel} from './panels.js';
+
+/* ---------- clock + weather panels ---------- */
+NAMED.clock = makePanel(`<div class="clk"><b class="t">--:--</b><span class="d"></span></div>`, 330, 'clockp');
+NAMED.wx = makePanel(`<div class="wx"><div class="wxTop"><b class="wxT">--°</b><span class="wxI">${ico('i-cloud-sun')}</span></div>
+  <div id="wxC" class="wxC">Getting weather…</div><div class="sub wxL"></div><div class="hrs wxH"></div></div>`, 380, 'wxp');
+
+/* ---------- space world ---------- */
+const stars = Array.from({length: 1400}, () => ({v: new THREE.Vector3().randomDirection().multiplyScalar(8000), s: Math.random() * 1.6 + .3, a: Math.random() * .7 + .3}));
+const nebulas = [[0.6, 0.2, -1, '94,224,255'], [-1, 0.4, 0.2, '190,110,255'], [0.2, -0.3, 1, '255,120,170'], [0.3, 1, 0.2, '80,140,255']]
+  .map(([x, y, z, c]) => ({v: new THREE.Vector3(x, y, z).normalize().multiplyScalar(8000), c}));
+export function drawEnv(){
+  ex.fillStyle = '#03050b'; ex.fillRect(0, 0, S.W, S.H);
+  for (const n of nebulas){
+    const [x, y, z] = scrOf(n.v);
+    if (z > 1 || !isFinite(x) || !isFinite(y) || Math.abs(x) > S.W * 4 || Math.abs(y) > S.H * 4) continue;
+    const g = ex.createRadialGradient(x, y, 0, x, y, Math.max(S.W, S.H) * .9);
+    g.addColorStop(0, `rgba(${n.c},.32)`); g.addColorStop(1, `rgba(${n.c},0)`);
+    ex.fillStyle = g; ex.fillRect(0, 0, S.W, S.H);
+  }
+  ex.fillStyle = '#fff';
+  for (const s of stars){
+    const [x, y, z] = scrOf(s.v);
+    if (z > 1 || x < -5 || x > S.W + 5 || y < -5 || y > S.H + 5) continue;
+    ex.globalAlpha = s.a; ex.fillRect(x, y, s.s, s.s);
+  }
+  ex.globalAlpha = 1;
+}
+export function setWorld(m){
+  S.world = m; cam.style.opacity = m === 'room' ? 1 : 0; env.style.display = m === 'space' ? 'block' : 'none';
+  $('#bRoom').classList.toggle('sel', m === 'room'); $('#bSpace').classList.toggle('sel', m === 'space');
+}
+
+/* ---------- 3D objects ---------- */
+const std = (color, o = {}) => new THREE.MeshStandardMaterial({color, roughness: .35, metalness: .2, ...o});
+const MAKERS = [
+  ['Planet', () => {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(100, 48, 32), std(0x3d7cff, {roughness: .6})));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(140, 205, 72), std(0xffc46b, {side: THREE.DoubleSide, transparent: true, opacity: .75}));
+    ring.rotation.x = -1.2; g.add(ring);
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(22, 24, 16), std(0xdddddd));
+    moon.userData.orbit = 260; g.add(moon); g.userData.moon = moon; return g;
+  }],
+  ['Rocket', () => {
+    const g = new THREE.Group(), red = std(0xff3b4e);
+    g.add(new THREE.Mesh(new THREE.CylinderGeometry(42, 42, 190, 32), std(0xf2f4f8, {metalness: .4})));
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(42, 95, 32), red); nose.position.y = 142; g.add(nose);
+    const win = new THREE.Mesh(new THREE.SphereGeometry(17, 20, 14), std(0x5ee0ff, {metalness: .6, roughness: .1}));
+    win.position.set(0, 40, 36); g.add(win);
+    for (let i = 0; i < 3; i++){
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(6, 70, 55), red);
+      const a = i * Math.PI * 2 / 3; fin.position.set(Math.sin(a) * 52, -80, Math.cos(a) * 52); fin.rotation.y = a; g.add(fin);
+    }
+    const flame = new THREE.Mesh(new THREE.ConeGeometry(30, 80, 24), new THREE.MeshBasicMaterial({color: 0xffa531}));
+    flame.position.y = -135; flame.rotation.x = Math.PI; g.add(flame); g.userData.flame = flame; return g;
+  }],
+  ['Knot', () => new THREE.Group().add(new THREE.Mesh(new THREE.TorusKnotGeometry(85, 26, 180, 24), std(0xff4fd8, {metalness: .7, roughness: .2})))],
+  ['Crystal', () => new THREE.Group().add(new THREE.Mesh(new THREE.IcosahedronGeometry(115, 0), std(0x5ee0ff, {flatShading: true, metalness: .3, roughness: .1, transparent: true, opacity: .9})))],
+  ['Donut', () => {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.TorusGeometry(90, 45, 32, 64), std(0xc98a4b, {roughness: .8})));
+    const icing = new THREE.Mesh(new THREE.TorusGeometry(90, 47, 32, 64, Math.PI * 2), std(0xff7eb8, {roughness: .4}));
+    icing.scale.z = .55; icing.position.z = 14; g.add(icing); return g;
+  }]
+];
+let nextObj = 0;
+export function addObject(kind){
+  const k = kind === undefined ? nextObj++ % MAKERS.length : kind, [name, make] = MAKERS[k];
+  const g = make(); g.userData.isRoot = true; g.userData.spin = true; g.userData.kind = k;
+  if (kind !== undefined){ glScene.add(g); S.objects.push(g); return g; }
+  const n = S.objects.length, dir = rayDir(S.W / 2, S.H / 2).applyAxisAngle(UP, ((n % 3) - 1) * .12);
+  g.position.copy(dir.normalize()).multiplyScalar(850); g.scale.setScalar(.7); g.rotation.set(.3, 0, 0);
+  glScene.add(g); S.objects.push(g); toast(`${name} added. Pinch + hold to spin it`);
+}
+export function animObjects(dt, t){
+  for (const o of S.objects){
+    if (o.userData.spin) o.rotation.y += dt * .5;
+    const m = o.userData.moon; if (m) m.position.set(Math.cos(t * .8) * 260, Math.sin(t * .8) * 40, Math.sin(t * .8) * 260);
+    const f = o.userData.flame; if (f) f.scale.y = .8 + Math.sin(t * 30) * .2;
+  }
+}
+
+/* ---------- modes: ui / draw / game ---------- */
+export function setMode(m){
+  if (S.mode === 'game' && m !== 'game') endGame();
+  S.mode = m; $('#drawBar').hidden = m !== 'draw'; $('#gameBar').hidden = m !== 'game';
+  toggleMenu(false);
+}
+
+/* ---------- air drawing: strokes live in 3D, hand size sets depth ---------- */
+export const strokes = [];
+export function penPoint(x, y, size){
+  const d = THREE.MathUtils.clamp(110000 / Math.max(size, 40), 450, 1700);
+  return rayDir(x, y).multiplyScalar(d);
+}
+function strokeWorld(s, v){ return s.panel ? s.panel.localToWorld(v.clone()) : v; }
+export function drawFx(dt){
+  fxg.clearRect(0, 0, S.W, S.H);
+  fxg.lineCap = fxg.lineJoin = 'round';
+  for (const s of strokes){
+    if (s.pts.length < 2) continue;
+    if (s.panel && s.panel.element.hidden) continue;
+    const w = (s.panel ? 6 : 9) * 1000 / strokeWorld(s, s.pts[0]).length();
+    for (const [lw, alpha, col] of [[w * 2.6, .25, s.c], [w, 1, s.c], [w * .35, .9, '#fff']]){
+      fxg.globalAlpha = alpha; fxg.strokeStyle = col; fxg.lineWidth = lw; fxg.beginPath();
+      let pen = false;
+      for (const v of s.pts){
+        const [x, y, z] = scrOf(strokeWorld(s, v));
+        if (z > 1){ pen = false; continue; }
+        pen ? fxg.lineTo(x, y) : fxg.moveTo(x, y); pen = true;
+      }
+      fxg.stroke();
+    }
+  }
+  fxg.globalAlpha = 1;
+  for (let i = parts.length - 1; i >= 0; i--){
+    const p = parts[i]; p.l -= dt; if (p.l <= 0){ parts.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 500 * dt;
+    fxg.globalAlpha = p.l / .6; fxg.fillStyle = p.c; fxg.beginPath(); fxg.arc(p.x, p.y, 6, 0, 7); fxg.fill();
+  }
+  fxg.globalAlpha = 1;
+}
+
+/* ---------- pop game ---------- */
+const balloons = [], parts = [];
+let game = null;
+function startGame(){
+  setMode('game'); balloons.forEach(b => glScene.remove(b)); balloons.length = 0;
+  game = {t: 60, score: 0, spawn: 0, f: (() => { const f = rayDir(S.W / 2, S.H / 2); f.y *= .5; return f.normalize(); })()};
+  toast('Touch balloons with your fingertip!');
+}
+function spawnBalloon(){
+  const g = new THREE.Group(), col = new THREE.Color().setHSL(Math.random(), .85, .58);
+  const b = new THREE.Mesh(new THREE.SphereGeometry(60, 28, 20), std(col, {roughness: .25, metalness: .1})); b.scale.y = 1.15; g.add(b);
+  const knot = new THREE.Mesh(new THREE.ConeGeometry(9, 14, 10), std(col)); knot.position.y = -72; knot.rotation.x = Math.PI; g.add(knot);
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -78, 0), new THREE.Vector3(8, -150, 0), new THREE.Vector3(-4, -220, 0)]), new THREE.LineBasicMaterial({color: 0xffffff})));
+  const dir = game.f.clone().applyAxisAngle(UP, (Math.random() - .5) * 2.2); dir.y += Math.random() * .3 - .3; dir.normalize();
+  g.position.copy(dir).multiplyScalar(900 + Math.random() * 500);
+  g.userData = {vy: 45 + Math.random() * 50, life: 0, col: '#' + col.getHexString(), ph: Math.random() * 6};
+  glScene.add(g); balloons.push(g);
+}
+export function updGame(dt, tips){
+  if (!game) return;
+  game.t -= dt; game.spawn -= dt;
+  if (game.spawn <= 0){ spawnBalloon(); game.spawn = Math.max(.45, .95 - (60 - game.t) * .008); }
+  const fl = focal();
+  for (let i = balloons.length - 1; i >= 0; i--){
+    const b = balloons[i], u = b.userData; u.life += dt;
+    b.position.y += u.vy * dt; b.position.x += Math.sin(u.life * 2 + u.ph) * 12 * dt;
+    if (u.life > 10){ glScene.remove(b); balloons.splice(i, 1); continue; }
+    const [x, y, z] = scrOf(b.position); if (z > 1) continue;
+    const depth = -b.position.clone().applyMatrix4(camera.matrixWorldInverse).z;
+    const r = 70 * fl / depth;
+    if (tips.some(p => Math.hypot(p[0] - x, p[1] - y) < r * 1.15)){
+      game.score++; glScene.remove(b); balloons.splice(i, 1);
+      for (let k = 0; k < 16; k++){ const a = Math.random() * 7, s = 120 + Math.random() * 260; parts.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: .6, c: u.col}); }
+    }
+  }
+  $('#score').textContent = `${game.score} popped · ${Math.ceil(game.t)}s`;
+  if (game.t <= 0) setMode('ui');
+}
+export function endGame(){
+  if (!game) return;
+  let best = 0; try { best = Math.max(+localStorage.getItem('skv-best') || 0, game.score); localStorage.setItem('skv-best', best); } catch { best = game.score; }
+  toast(`Game over! ${game.score} popped · Best ${best}`);
+  balloons.forEach(b => glScene.remove(b)); balloons.length = 0; game = null;
+}
+
+/* ---------- weather (Open-Meteo, no key) ---------- */
+const WMO = c => c === 0 ? [ico('i-sun'), 'Clear'] : c <= 2 ? [ico('i-cloud-sun'), 'Partly cloudy'] : c === 3 ? [ico('i-cloud'), 'Cloudy'] : c <= 48 ? [ico('i-fog'), 'Fog'] :
+  c <= 57 ? [ico('i-rain'), 'Drizzle'] : c <= 67 ? [ico('i-rain'), 'Rain'] : c <= 77 ? [ico('i-snow'), 'Snow'] : c <= 82 ? [ico('i-rain'), 'Showers'] : [ico('i-storm'), 'Thunderstorm'];
+export function loadWeather(){
+  (async () => {
+    const wx = NAMED.wx;
+    let lat = 11.0168, lon = 76.9558, name = 'Coimbatore';
+    try {
+      const p = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, {timeout: 8000, maximumAge: 600000}));
+      lat = p.coords.latitude; lon = p.coords.longitude; name = '';
+    } catch {}
+    try {
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&forecast_days=2&timezone=auto`);
+      const d = await r.json(), c = d.current, [ic, txt] = WMO(c.weather_code);
+      q(wx, '.wxT').textContent = Math.round(c.temperature_2m) + '°';
+      q(wx, '.wxI').innerHTML = ic;
+      q(wx, '.wxC').textContent = `${txt} · H ${Math.round(d.daily.temperature_2m_max[0])}° L ${Math.round(d.daily.temperature_2m_min[0])}°`;
+      const i0 = Math.max(0, d.hourly.time.findIndex(t => t >= c.time.slice(0, 13)));
+      q(wx, '.wxH').innerHTML = [1, 2, 3, 4, 5].map(k => {
+        const i = i0 + k, t = d.hourly.time[i]; if (!t) return '';
+        return `<div>${t.slice(11, 13)}h<i>${WMO(d.hourly.weather_code[i])[0]}</i>${Math.round(d.hourly.temperature_2m[i])}°</div>`;
+      }).join('');
+      if (!name){
+        try {
+          const g = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`)).json();
+          name = g.city || g.locality || g.principalSubdivision || 'Your location';
+        } catch { name = 'Your location'; }
+      }
+      q(wx, '.wxL').textContent = `${name} · Humidity ${c.relative_humidity_2m}% · Wind ${Math.round(c.wind_speed_10m)} km/h`;
+    } catch { q(wx, '.wxC').textContent = 'Weather unavailable right now'; }
+  })();
+}
+
+/* ---------- clock ---------- */
+export function tickClock(){
+  const d = new Date(), clk = NAMED.clock;
+  q(clk, '.t').textContent = d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+  q(clk, '.d').textContent = d.toLocaleDateString([], {weekday: 'long', day: 'numeric', month: 'short'});
+}
+
+/* ---------- snapshot: room + screens + 3D + drawings in one picture ---------- */
+const PNAME = {vid: 'YouTube', info: 'Hand controls', clock: '', wx: '', web: 'Browser', kb: 'Keyboard', stocks: 'Stocks', sp: 'Spotify', ps: 'Desktop'};
+function snapshot(){
+  const c = document.createElement('canvas'); c.width = S.W * S.DPR; c.height = S.H * S.DPR;
+  const x = c.getContext('2d'); x.scale(S.DPR, S.DPR);
+  if (S.world === 'room' && cam.videoWidth){ const vw = cam.videoWidth, vh = cam.videoHeight, s = Math.max(S.W / vw, S.H / vh); x.drawImage(cam, (S.W - vw * s) / 2, (S.H - vh * s) / 2, vw * s, vh * s); }
+  else { x.drawImage(env, 0, 0, S.W, S.H); }
+  for (const [k, o] of Object.entries(NAMED)){
+    const el = o.element; if (el.hidden) continue;
+    const w = el.offsetWidth / 2, h = el.offsetHeight / 2;
+    const qd = [[-w, h], [w, h], [w, -h], [-w, -h]].map(([a, b]) => scrOf(o.localToWorld(new THREE.Vector3(a, b, 0))));
+    if (qd.some(p => p[2] > 1 || !isFinite(p[0]))) continue;
+    x.beginPath(); qd.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath();
+    x.fillStyle = 'rgba(18,20,28,.82)'; x.fill(); x.strokeStyle = 'rgba(255,255,255,.3)'; x.lineWidth = 1.5; x.stroke();
+    const cx = qd.reduce((a, p) => a + p[0], 0) / 4, cy = qd.reduce((a, p) => a + p[1], 0) / 4, pw = Math.hypot(qd[1][0] - qd[0][0], qd[1][1] - qd[0][1]);
+    const label = k === 'clock' ? q(NAMED.clock, '.t').textContent : k === 'wx' ? `${q(NAMED.wx, '.wxC').textContent.split(' · ')[0]} ${q(NAMED.wx, '.wxT').textContent}` : PNAME[k];
+    x.fillStyle = '#fff'; x.font = `700 ${Math.max(12, Math.min(40, pw / 9))}px -apple-system,system-ui,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(label, cx, cy);
+  }
+  gl.render(glScene, camera); x.drawImage($('#gl'), 0, 0, S.W, S.H);
+  x.drawImage($('#fx'), 0, 0, S.W, S.H); x.drawImage($('#hands'), 0, 0, S.W, S.H);
+  x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(S.W - 128, S.H - 40, 116, 28);
+  x.fillStyle = '#5ee0ff'; x.font = '700 15px -apple-system,system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('Mobile VR', S.W - 70, S.H - 25);
+  const url = c.toDataURL('image/jpeg', .9);
+  $('#shotImg').src = url; $('#shot').hidden = false; hideRing(); toggleMenu(false);
+  $('#shareB').onclick = async () => {
+    try { const blob = await (await fetch(url)).blob(), f = new File([blob], 'mobile-vr.jpg', {type: 'image/jpeg'});
+      if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f], title: 'Mobile VR'}); else toast('Long-press the picture to save it');
+    } catch {}
+  };
+}
+
+/* ---------- world / play actions ---------- */
+Object.assign(acts, {
+  room: () => setWorld('room'), space: () => setWorld('space'),
+  worldT: () => setWorld(S.world === 'room' ? 'space' : 'room'),
+  wxHere: () => { NAMED.wx.element.hidden = false; $('#bWx').textContent = 'Hide weather'; },
+  wx: e => { NAMED.wx.element.hidden = !NAMED.wx.element.hidden; e.textContent = NAMED.wx.element.hidden ? 'Show weather' : 'Hide weather'; },
+  draw: () => { setMode('draw'); toast('Pinch and move to draw. Hand closer = nearer'); },
+  game: () => startGame(),
+  obj: () => { addObject(); toggleMenu(false); },
+  clearObj: () => { S.objects.forEach(o => glScene.remove(o)); S.objects.length = 0; },
+  col: e => { S.penColor = e.dataset.c; document.querySelectorAll('.sw').forEach(b => b.classList.toggle('sel', b === e)); },
+  keepDraw: e => { S.keepDraw = !S.keepDraw; try { localStorage.setItem('skv-keepdraw', S.keepDraw ? '1' : ''); } catch {} e.textContent = 'Keep drawings: ' + (S.keepDraw ? 'On' : 'Off'); },
+  penMode: e => { S.penLine = !S.penLine; e.innerHTML = ico('i-pen') + (S.penLine ? ' Line' : ' Free'); toast(S.penLine ? 'Line: pinch at start, move, let go at end' : 'Free drawing'); },
+  undo: () => strokes.pop(),
+  clearDraw: () => { strokes.length = 0; toast('Drawings cleared'); },
+  exitMode: () => setMode('ui'),
+  snap: () => snapshot(), shotClose: () => { $('#shot').hidden = true; }
+});

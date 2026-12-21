@@ -1,5 +1,13 @@
-const CACHE = 'mobile-vr-v7';
-const CACHE_URLS = ['./', './index.html', './cast.html'].map(p => new URL(p, self.location.href).href);
+/* Mobile VR service worker — network-first for app shell, cache fallback.
+   v8: modular css/ + js/ split. */
+const CACHE = 'mobile-vr-v8';
+const CACHE_URLS = [
+  './', './index.html', './cast.html', './manifest.json',
+  './icon-192.png', './icon-512.png',
+  './css/spatial.css', './css/panels.css',
+  './js/app.js', './js/state.js', './js/ui.js', './js/raycast.js', './js/panels.js',
+  './js/youtube.js', './js/screens.js', './js/fx.js', './js/hands.js'
+].map(p => new URL(p, self.location.href).href);
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CACHE_URLS)).then(() => self.skipWaiting()));
@@ -17,9 +25,9 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   if (!CACHE_URLS.includes(e.request.url)) return;
   e.respondWith(
-    fetch(e.request, { cache: 'no-store' })
+    fetch(e.request, {cache: 'no-store'})
       .then(async res => {
-        if (res && res.ok) {
+        if (res && res.ok){
           const c = await caches.open(CACHE);
           await c.put(e.request, res.clone());
         }
