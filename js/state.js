@@ -16,7 +16,7 @@ export const S = {
   keepDraw: false, motionOK: false, loopOn: false, camStarted: false,
   penColor: '#5ee0ff', penLine: false, stroke: null,
   pinching: false, drag: null, docked: [],
-  gesture: 'idle', lastHandError: '',
+  gesture: 'idle', lastHandError: '', homeYaw: 0,
   frames: 0, fps: 0, rafCount: 0, handCount: 0, sides: '',
   touchTip: null,
   panels: [], NAMED: {}, objects: [],
