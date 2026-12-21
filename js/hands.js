@@ -3,11 +3,11 @@
    smoothing, enter/exit pinch hysteresis, velocity-gated swipes,
    dwell click, palm/fist holds, two-hand scale. Single-camera-stream safe. */
 import * as THREE from 'three';
-import {S, $, cam, hx, dst, toScr, scrOf, toast} from './state.js?v=10';
-import {acts, run, ringTick, ringKeepAlive, showRing, ringAt, hideRing, toggleMenu, blip} from './ui.js?v=10';
-import {pick, panelAt, objAt, drawBeam, onPanel} from './raycast.js?v=10';
-import {startDrag, dragTo, endDrag, twoHandScale, scalePanel2, resetScale2, dockPanels, undockPanels, focusToggle, NAMED} from './panels.js?v=10';
-import {strokes, penPoint} from './fx.js?v=10';
+import {S, $, cam, hx, dst, toScr, scrOf, toast} from './state.js?v=11';
+import {acts, run, ringTick, ringKeepAlive, showRing, ringAt, hideRing, toggleMenu, blip} from './ui.js?v=11';
+import {pick, panelAt, objAt, drawBeam, onPanel} from './raycast.js?v=11';
+import {startDrag, dragTo, endDrag, twoHandScale, scalePanel2, resetScale2, dockPanels, undockPanels, focusToggle, NAMED} from './panels.js?v=11';
+import {strokes, penPoint} from './fx.js?v=11';
 
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const PALM = [0, 1, 5, 9, 13, 17];
@@ -148,6 +148,7 @@ const cur = {x: 0, y: 0, on: false};
 let hoverEl = null, pend = null;
 const PINCH_IN = .3, PINCH_OUT = .45; let pdSmooth = 1;
 let palmT = 0, palmPos = null, palmLock = false, palmDockLock = false, fistT = 0;
+let palmLockT = 0, palmHoldT = 0;
 let dwellEl = null, dwellT = 0, dwellDone = null;
 let lastPinch = {o: null, t: 0}, playTimer = 0;
 let swCool = 0;
@@ -263,21 +264,32 @@ function handle(dt){
   const fist = hands.some(isFist);
   if (fist){
     fistT += dt;
-    if (fistT > .25 && (ringVisible() || !menuHidden() || S.docked.length)){ undockPanels(); blip(620, .1); hideRing(); toggleMenu(false); fistT = -1; }
+    if (fistT > .25 && (ringVisible() || !menuHidden() || S.docked.length)){ undockPanels(); blip(620, .1); hideRing(); toggleMenu(false); palmLockT = 1.2; fistT = -1; }
   } else fistT = 0;
-  // open palm (either hand) held still -> app ring; keep holding -> dock all panels
+  // open palm FACING the camera, held still -> app ring; keep holding -> dock all panels.
+  // Deliberate-trigger recipe (Meta HIG + false-trigger postmortems):
+  //   1. palm must face the camera (edge-on palms never trigger)
+  //   2. stillness gate (tight)
+  //   3. dwell with visible progress arc
+  //   4. re-arm cooldown so a held palm can't chain-trigger after dock/close
   const isOpen = Q => { const sz = dst(Q[0], Q[9]) || 1, e2 = (t, p) => dst(Q[0], Q[t]) > dst(Q[0], Q[p]) * 1.12;
     return dst(Q[4], Q[8]) / sz > .6 && [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => e2(t, p)); };
-  const PH = hands.find(h => h !== P && isOpen(h)) || (isOpen(P) && !S.pinching ? P : null);
-  if (PH){
-    const psz = dst(PH[0], PH[9]) || 1;
-    if (palmPos && dst(palmPos, PH[9]) < psz * .35) palmT += dt; else { palmT = 0; palmPos = PH[9]; }
-    if (!ringVisible() && palmT > .45 && !palmDockLock) showRing(PH[9][0], PH[9][1] - psz * .3);
-    if (palmT > 1.15 && !palmDockLock){ hideRing(); dockPanels(); blip(340, .12); palmDockLock = true; }
-    if (ringVisible()){ ringAt(PH[9][0], PH[9][1] - psz * .3); ringKeepAlive(); }
+  // palm facing camera: knuckle span (MCP5..MCP17) vs wrist->middleMCP depth proxy.
+  // A palm seen face-on is nearly as wide as it is long; edge-on it collapses.
+  const palmFacing = Q => { const knuck = dst(Q[5], Q[17]), w2m = dst(Q[0], Q[9]) || 1; return knuck / w2m > .58; };
+  const palmCandidate = hands.find(h => h !== P && isOpen(h) && palmFacing(h)) ||
+                        (isOpen(P) && palmFacing(P) && !S.pinching ? P : null);
+  if (palmLockT > 0){ palmLockT -= dt; if (palmCandidate) palmHoldT += dt; else palmHoldT = 0; }
+  else if (palmCandidate){
+    const psz = dst(palmCandidate[0], palmCandidate[9]) || 1;
+    if (palmPos && dst(palmPos, palmCandidate[9]) < psz * .22) palmT += dt; else { palmT = 0; palmPos = palmCandidate[9]; }
+    if (!ringVisible() && palmT > .55 && !palmDockLock) showRing(palmPos[0], palmPos[1] - psz * .3);
+    if (palmT > 1.25 && !palmDockLock){ hideRing(); dockPanels(); blip(340, .12); palmDockLock = true; palmLockT = 1.4; }
+    if (ringVisible()){ ringAt(palmPos[0], palmPos[1] - psz * .3); ringKeepAlive(); }
   } else {
-    palmT = 0; palmPos = null; palmDockLock = false;
-    ringTick(dt);
+    if (ringVisible() && palmT === 0) ringTick(dt);   // ring lingers, then fades on its own
+    if (palmDockLock){ palmDockLock = false; palmLockT = 1.4; }   // re-arm gate after dock
+    palmT = 0; palmPos = null;
   }
 
   // laser beam + reticle (raycast pointer)
@@ -292,7 +304,7 @@ function handle(dt){
     hx.strokeStyle = '#5ee0ff'; hx.lineWidth = 5; hx.stroke();
   }
   if (palmT > .05 && !ringVisible() && palmPos && !palmDockLock){
-    hx.beginPath(); hx.arc(palmPos[0], palmPos[1], size * .7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, palmT / .9));
+    hx.beginPath(); hx.arc(palmPos[0], palmPos[1], size * .7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, palmT / .55));
     hx.strokeStyle = '#5ee0ff'; hx.lineWidth = 6; hx.stroke();
   }
 

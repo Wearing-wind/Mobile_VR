@@ -1,14 +1,15 @@
 /* Mobile VR — app lifecycle: start flow, camera passthrough, main loop,
    session restore modal, layout persistence, PWA install, service worker. */
-import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP} from './state.js?v=10';
-import {acts, run, toggleMenu} from './ui.js?v=10';
-import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=10';
-import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=10';
-import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=10';
-import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=10';
+import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP} from './state.js?v=11';
+import {acts, run, toggleMenu} from './ui.js?v=11';
+import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=11';
+import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=11';
+import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=11';
+import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=11';
+import {tickGlass} from './glass.js?v=11';
 import * as THREE from 'three';
-import {objAt} from './raycast.js?v=10';
-import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=10';
+import {objAt} from './raycast.js?v=11';
+import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=11';
 
 /* window chrome for every panel except the video (which has the transport bar) */
 for (const o of S.panels){
@@ -191,6 +192,7 @@ function loop(now){
     drawFx(dt);
     // Skip 3D/CSS rendering work for hidden/off-screen panels.
     for (const o of S.panels){ o.visible = panelVisible(o); }
+    tickGlass(dt, now / 1000);
     gl.render(glScene, camera); if (!getFlat()) css.render(scene, camera);
     S.frames++;
     if (now - fpsT > 1000){
@@ -205,6 +207,12 @@ function loop(now){
   }
 }
 let fpsT = performance.now();
+
+/* debug hook: ?debug=1 exposes internals for the diag panel & automated tests */
+if (new URLSearchParams(location.search).has('debug')){
+  window.__MVR = {S, scene, camera, NAMED, layout, acts, gl, css};
+}
+
 function startLoop(){ if (loopOn) return; loopOn = true; prev = performance.now(); fpsT = prev; S.frames = 0; gl.setAnimationLoop(loop); }
 function stopLoop(){ loopOn = false; gl.setAnimationLoop(null); resetHandTrack(); }
 
@@ -271,4 +279,4 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 if (new URLSearchParams(location.search).get('debug') === '1') $('#diagBtn').hidden = false;
 window.__MVR_BOOTED = true;   // all listeners attached; the inline boot guard stands down
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js?v=10', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=11', {updateViaCache: 'none'}).catch(() => {});

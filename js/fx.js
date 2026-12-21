@@ -1,10 +1,11 @@
 /* Mobile VR — world/3D layer: space environment, 3D objects, air drawing,
    pop game, weather, clock, snapshot. */
 import * as THREE from 'three';
-import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, dst, focal, toast} from './state.js?v=10';
-import {acts, toggleMenu, hideRing} from './ui.js?v=10';
-import {onPanel} from './raycast.js?v=10';
-import {q, NAMED, makePanel} from './panels.js?v=10';
+import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, dst, focal, toast} from './state.js?v=11';
+import {acts, toggleMenu, hideRing} from './ui.js?v=11';
+import {onPanel} from './raycast.js?v=11';
+import {q, NAMED, makePanel} from './panels.js?v=11';
+import {tickGlass} from './glass.js?v=11';
 
 
 /* ---------- fireflies: living ambience, tinted by time of day ---------- */
@@ -128,6 +129,17 @@ export function penPoint(x, y, size){
 function strokeWorld(s, v){ return s.panel ? s.panel.localToWorld(v.clone()) : v; }
 export function drawFx(dt){
   fxg.clearRect(0, 0, S.W, S.H);
+  if (S.world === 'room' && !getFlat?.()){
+    // cinematic passthrough grade: warm key light + vignette, breathing slowly
+    const t = performance.now() / 1000, breathe = .5 + .5 * Math.sin(t * .13);
+    const warm = fxg.createRadialGradient(S.W * .22, -S.H * .1, 0, S.W * .22, -S.H * .1, Math.max(S.W, S.H) * .95);
+    warm.addColorStop(0, `rgba(255,178,102,${.055 + .02 * breathe})`);
+    warm.addColorStop(1, 'rgba(255,178,102,0)');
+    fxg.fillStyle = warm; fxg.fillRect(0, 0, S.W, S.H);
+    const vig = fxg.createRadialGradient(S.W / 2, S.H / 2, Math.min(S.W, S.H) * .42, S.W / 2, S.H / 2, Math.max(S.W, S.H) * .78);
+    vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(2,4,10,.30)');
+    fxg.fillStyle = vig; fxg.fillRect(0, 0, S.W, S.H);
+  }
   fxg.lineCap = fxg.lineJoin = 'round';
   for (const s of strokes){
     if (s.pts.length < 2) continue;
