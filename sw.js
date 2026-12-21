@@ -4,9 +4,9 @@ const CACHE = 'mobile-vr-v9';
 const CACHE_URLS = [
   './', './index.html', './cast.html', './manifest.json',
   './icon-192.png', './icon-512.png',
-  './css/spatial.css', './css/panels.css',
-  './js/app.js', './js/state.js', './js/ui.js', './js/raycast.js', './js/panels.js',
-  './js/youtube.js', './js/screens.js', './js/fx.js', './js/hands.js'
+  './css/spatial.css?v=9', './css/panels.css?v=9',
+  './js/app.js?v=9', './js/state.js?v=9', './js/ui.js?v=9', './js/raycast.js?v=9', './js/panels.js?v=9',
+  './js/youtube.js?v=9', './js/screens.js?v=9', './js/fx.js?v=9', './js/hands.js?v=9'
 ].map(p => new URL(p, self.location.href).href);
 
 self.addEventListener('install', e => {

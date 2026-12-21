@@ -1,14 +1,14 @@
 /* Mobile VR — app lifecycle: start flow, camera passthrough, main loop,
    session restore modal, layout persistence, PWA install, service worker. */
-import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP} from './state.js';
-import {acts, run, toggleMenu} from './ui.js';
-import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js';
-import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js';
-import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js';
-import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js';
+import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP} from './state.js?v=9';
+import {acts, run, toggleMenu} from './ui.js?v=9';
+import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=9';
+import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=9';
+import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=9';
+import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=9';
 import * as THREE from 'three';
-import {objAt} from './raycast.js';
-import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js';
+import {objAt} from './raycast.js?v=9';
+import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=9';
 
 /* window chrome for every panel except the video (which has the transport bar) */
 for (const o of S.panels){

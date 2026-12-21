@@ -1,10 +1,10 @@
 /* Mobile VR — world/3D layer: space environment, 3D objects, air drawing,
    pop game, weather, clock, snapshot. */
 import * as THREE from 'three';
-import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, dst, focal, toast} from './state.js';
-import {acts, toggleMenu, hideRing} from './ui.js';
-import {onPanel} from './raycast.js';
-import {q, NAMED, makePanel} from './panels.js';
+import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, dst, focal, toast} from './state.js?v=9';
+import {acts, toggleMenu, hideRing} from './ui.js?v=9';
+import {onPanel} from './raycast.js?v=9';
+import {q, NAMED, makePanel} from './panels.js?v=9';
 
 /* ---------- clock + weather panels ---------- */
 NAMED.clock = makePanel(`<div class="clk"><b class="t">--:--</b><span class="d"></span></div>`, 330, 'clockp');
