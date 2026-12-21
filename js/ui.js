@@ -1,12 +1,12 @@
 /* Mobile VR — HUD chrome: menu sheet, palm launcher ring, action registry. */
-import {$, ico, S} from './state.js?v=17';
+import {$, ico, S} from './state.js?v=18';
 
 export const acts = {};   // every module registers its actions here
 export const menu = $('#menu');
 
 /* ---------- micro-sfx: tiny glass blips on interaction ---------- */
 let actx;
-export function blip(f = 560, dur = .07, vol = .06){
+export function blip(f = 560, dur = .07, vol = .06, pan = 0){
   try{
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
@@ -14,7 +14,10 @@ export function blip(f = 560, dur = .07, vol = .06){
     o.type = 'sine'; o.frequency.value = f;
     g.gain.setValueAtTime(vol, actx.currentTime);
     g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + dur);
-    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+    o.connect(g);
+    if (actx.createStereoPanner){ const p = actx.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan * 2 - 1)); g.connect(p); p.connect(actx.destination); }
+    else g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + dur);
   }catch{}
 }
 
@@ -89,13 +92,13 @@ let ringOn = false, ringKeep = 0, ringX = 0, ringY = 0;
 export const ringVisible = () => ringOn;
 export function showRing(x, y){
   const c = document.getElementById('coach'); if (c && !c.hidden) c.hidden = true;
-  blip(720);
+  blip(720, .07, .06, x / Math.max(1, S.W));
   ringOn = true; ringKeep = 3.5; ringX = x; ringY = y;
   ringEl.hidden = false; ringEl.classList.remove('out'); void ringEl.offsetWidth; ringEl.classList.add('in');
   ringAt(x, y, 1);
 }
 export function hideRing(){
-  if (ringOn){ blip(420, .06, .04); }
+  if (ringOn){ blip(420, .06, .04, ringX / Math.max(1, S.W)); }
   ringOn = false; ringEl.classList.remove('in'); ringEl.classList.add('out');
   setTimeout(() => { if (!ringOn) ringEl.hidden = true; }, 240);
 }

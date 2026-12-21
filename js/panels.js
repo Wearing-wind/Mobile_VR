@@ -2,8 +2,8 @@
    touch-flat mode, and iframe pause/unmount so hidden panels never starve
    the camera/gesture FPS. */
 import * as THREE from 'three';
-import {CSS3DObject, $, S, UP, scene, css, fwd, flatFwd, place, rayDir, scrOf, toast} from './state.js?v=17';
-import {toggleMenu, hideRing, acts} from './ui.js?v=17';
+import {CSS3DObject, $, S, UP, scene, css, fwd, flatFwd, place, rayDir, scrOf, toast} from './state.js?v=18';
+import {toggleMenu, hideRing, acts} from './ui.js?v=18';
 
 export const q = (o, s) => o.element.querySelector(s);
 export const NAMED = S.NAMED;
@@ -96,7 +96,19 @@ export function endDrag(){
   S.drag = null;
 }
 export function dragTo(x, y){
-  if (S.drag.kind === 'panel') place(S.drag.o, rayDir(x + S.drag.ox, y + S.drag.oy), S.drag.o.userData.dist);
+  if (S.drag.kind === 'panel'){
+    const o = S.drag.o;
+    place(o, rayDir(x + S.drag.ox, y + S.drag.oy), o.userData.dist);
+    // visionOS-style lean: the pane tilts opposite to its motion, then springs back
+    const vx = x - (S.drag.px ?? x), vy = y - (S.drag.py ?? y);
+    S.drag.px = x; S.drag.py = y;
+    const u = o.userData;
+    u.tilt = u.tilt || {x: 0, z: 0};
+    u.tilt.z = THREE.MathUtils.clamp(u.tilt.z * .7 - vx * .0022, -.14, .14);
+    u.tilt.x = THREE.MathUtils.clamp(u.tilt.x * .7 + vy * .0022, -.12, .12);
+    u.baseRX = o.rotation.x; u.baseRZ = o.rotation.z;
+    o.rotation.x = u.baseRX + u.tilt.x; o.rotation.z = u.baseRZ + u.tilt.z;
+  }
   else {
     const o = S.drag.o;
     o.rotation.y = S.drag.ry + (x - S.drag.x0) * .012; o.rotation.x = S.drag.rx + (y - S.drag.y0) * .012;
@@ -117,6 +129,16 @@ export function scalePanel2(o, span){
   o.userData.dist = THREE.MathUtils.clamp(scale2.d0 / (span / scale2.span0), 420, 3000);
 }
 export function resetScale2(){ scale2 = null; }
+
+/* per-frame: decay drag tilt back to rest */
+export function tickPanels(){
+  for (const o of S.panels){
+    const u = o.userData; if (!u || !u.tilt) continue;
+    u.tilt.x *= .86; u.tilt.z *= .86;
+    if (Math.abs(u.tilt.x) < .0015 && Math.abs(u.tilt.z) < .0015){ u.tilt = null; continue; }
+    if (u.baseRX !== undefined){ o.rotation.x = u.baseRX + u.tilt.x; o.rotation.z = u.baseRZ + u.tilt.z; }
+  }
+}
 
 /* ---------- dock / undock ---------- */
 function dockChip(n){

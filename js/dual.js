@@ -2,9 +2,9 @@
    (ultrawide on most Androids) as the hand-tracking source while the main
    lens stays on screen. Auto-reverts if the lens can't deliver hands.
    iPhone Safari can't select lenses: falls back gracefully. */
-import {S, $, toast, camTrack} from './state.js?v=17';
-import {acts, blip} from './ui.js?v=17';
-import {setHandsSource, resetHandTrack, detectHits} from './hands.js?v=17';
+import {S, $, toast, camTrack} from './state.js?v=18';
+import {acts, blip} from './ui.js?v=18';
+import {setHandsSource, resetHandTrack, detectHits} from './hands.js?v=18';
 
 let trial = null;   // {stream, video, until, hits0, dev}
 

@@ -1,12 +1,12 @@
 /* Mobile VR service worker — network-first for app shell, cache fallback.
    v9: CSS3DObject import fix + Start boot guard. */
-const CACHE = 'mobile-vr-v17';
+const CACHE = 'mobile-vr-v18';
 const CACHE_URLS = [
   './', './index.html', './cast.html', './manifest.json',
   './icon-192.png', './icon-512.png',
-  './css/spatial.css?v=17', './css/panels.css?v=17',
-  './js/app.js?v=17', './js/state.js?v=17', './js/ui.js?v=17', './js/raycast.js?v=17', './js/panels.js?v=17',
-  './js/youtube.js?v=17', './js/screens.js?v=17', './js/fx.js?v=17', './js/hands.js?v=17'
+  './css/spatial.css?v=18', './css/panels.css?v=18',
+  './js/app.js?v=18', './js/state.js?v=18', './js/ui.js?v=18', './js/raycast.js?v=18', './js/panels.js?v=18',
+  './js/youtube.js?v=18', './js/screens.js?v=18', './js/fx.js?v=18', './js/hands.js?v=18'
 ].map(p => new URL(p, self.location.href).href);
 
 self.addEventListener('install', e => {
