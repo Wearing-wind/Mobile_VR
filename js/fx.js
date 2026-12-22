@@ -1,12 +1,12 @@
 /* Mobile VR — world/3D layer: space environment, 3D objects, air drawing,
    pop game, weather, clock, snapshot. */
 import * as THREE from 'three';
-import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, fwd, place, dst, focal, toast} from './state.js?v=27';
-import {acts, toggleMenu, hideRing, blip} from './ui.js?v=27';
-import {saveKV, getKV} from './pano360.js?v=27';
-import {onPanel} from './raycast.js?v=27';
-import {q, NAMED, makePanel, getFlat, front, hidePanel, showPanel, panelVisible, layout} from './panels.js?v=27';
-import {tickGlass} from './glass.js?v=27';
+import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, fwd, place, dst, focal, toast} from './state.js?v=28';
+import {acts, toggleMenu, hideRing, blip} from './ui.js?v=28';
+import {saveKV, getKV} from './pano360.js?v=28';
+import {onPanel} from './raycast.js?v=28';
+import {q, NAMED, makePanel, getFlat, front, hidePanel, showPanel, panelVisible, layout} from './panels.js?v=28';
+import {tickGlass} from './glass.js?v=28';
 
 
 /* ---------- fireflies: living ambience, tinted by time of day ---------- */
