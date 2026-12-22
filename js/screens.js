@@ -1,9 +1,9 @@
 /* Mobile VR — secondary panels: Browser, AR Notes, virtual keyboard,
    Spotify, Markets, Desktop cast. Local-only storage, no cookies/backend. */
-import {S, $, ico, toast} from './state.js?v=28';
-import {acts, toggleMenu} from './ui.js?v=28';
-import {makePanel, q, NAMED, front, showPanel, hidePanel} from './panels.js?v=28';
-import {loadYT, parseId} from './youtube.js?v=28';
+import {S, $, ico, toast} from './state.js?v=29';
+import {acts, toggleMenu} from './ui.js?v=29';
+import {makePanel, q, NAMED, front, showPanel, hidePanel} from './panels.js?v=29';
+import {loadYT, parseId} from './youtube.js?v=29';
 
 const HOME_URL = 'https://waibhavmehta.com.np';
 

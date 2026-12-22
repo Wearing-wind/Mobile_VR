@@ -91,10 +91,9 @@ textarea.vinput{min-height:170px;padding:12px 14px;line-height:1.4}
 .ring-hub-label{font-size:10.5px;font-weight:600;color:#cdd8ee;text-align:center;max-width:64px;line-height:1.2;letter-spacing:.02em}
 /* app bubbles: frosted glass circles with tinted inner glow */
 .app{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;min-height:0;padding:0;border-radius:50%;font-size:26px;color:#fff;
-  border:1px solid rgba(255,255,255,.28);background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--tint) 38%,rgba(255,255,255,.14)),color-mix(in srgb,var(--tint) 14%,rgba(12,16,26,.5)) 70%);
-  -webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -8px 14px rgba(0,0,0,.25),0 10px 26px rgba(0,0,0,.45),0 0 0 0 color-mix(in srgb,var(--tint) 55%,transparent);
-  animation:pop .5s cubic-bezier(.3,1.55,.4,1) both,breathe 5.2s ease-in-out infinite;animation-delay:var(--d,0ms),calc(var(--i,0)*.42s);transition:box-shadow .18s,transform .18s,border-color .18s}
+  border:1px solid rgba(255,255,255,.28);background:radial-gradient(circle at 32% 26%,color-mix(in srgb,var(--tint) 44%,rgba(255,255,255,.2)),color-mix(in srgb,var(--tint) 20%,rgba(12,16,26,.62)) 70%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -8px 14px rgba(0,0,0,.25),0 10px 26px rgba(0,0,0,.45);
+  animation:pop .5s cubic-bezier(.3,1.55,.4,1) both,breathe 5.2s ease-in-out infinite;animation-delay:var(--d,0ms),calc(var(--i,0)*.42s);transition:box-shadow .18s,transform .18s,border-color .18s;will-change:transform}
 .app span{display:none;position:absolute;top:66px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000}
 .rclose{width:56px;height:56px;margin:-28px 0 0 -28px;font-size:22px}
 .app.hot,.app.hover{transform:scale(1.22);border-color:rgba(255,255,255,.9);z-index:2;
@@ -193,7 +192,7 @@ button .ic{margin-right:3px}
 .panel,.hud-card,#menu,#dock,#chip,.tbar,#shot,.sess-card{
   background-image:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 42%,rgba(255,255,255,.08));
   background-color:var(--glass);
-  -webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);
+  -webkit-backdrop-filter:blur(12px) saturate(1.25);backdrop-filter:blur(12px) saturate(1.25);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(255,255,255,.07),inset 0 0 26px rgba(94,224,255,.06),0 24px 70px rgba(0,0,0,.55);
   transition:box-shadow .2s,outline-color .15s;
 }
@@ -250,3 +249,9 @@ button.flash{background-image:none;box-shadow:0 0 18px rgba(94,224,255,.6)}
 .pgList{display:grid;gap:8px;max-height:46vh;overflow-y:auto;margin-bottom:14px}
 .pgItem{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:56px;border-radius:14px}
 .pgItem span{color:#8f9ab5;font-size:12px}
+
+/* performance mode: backdrop filters off, breathing off — glass colour stays */
+.perf-low .panel,.perf-low .hud-card,#perf-low #menu,#perf-low #dock,#perf-low #chip,.perf-low .tbar,.perf-low #toast,.perf-low .ring-hub{
+  -webkit-backdrop-filter:none !important;backdrop-filter:none !important;
+  background-color:rgba(15,19,30,.78) !important}
+.perf-low .app{animation:pop .5s cubic-bezier(.3,1.55,.4,1) both !important}

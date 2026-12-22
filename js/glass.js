@@ -4,8 +4,8 @@
    specular sheen that drifts across the surface, and edge chromatic fringe.
    One shared ShaderMaterial, N quads — trivially cheap on a phone. */
 import * as THREE from 'three';
-import {S, glScene, camera} from './state.js?v=28';
-import {panelVisible} from './panels.js?v=28';
+import {S, glScene, camera} from './state.js?v=29';
+import {panelVisible} from './panels.js?v=29';
 
 const VERT = `
 varying vec2 vUv;
@@ -66,9 +66,11 @@ export function setGlassEnabled(v){
   for (const s of slabs.values()) s.mesh.visible = v;
 }
 
+const SLAB_CAP = 6;
 function slabFor(o){
   let s = slabs.get(o);
   if (!s){
+    if (slabs.size >= SLAB_CAP) return null;   // perf cap: slabs only on the first 6 panels
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
     mesh.renderOrder = -1;
     glScene.add(mesh);
@@ -84,6 +86,7 @@ export function tickGlass(dt, t){
   for (const o of S.panels){
     const visible = panelVisible(o);
     const s = slabFor(o);
+    if (!s) continue;
     s.mesh.visible = visible;
     if (!visible) continue;
     const el = o.element;

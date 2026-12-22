@@ -1,25 +1,25 @@
 /* Mobile VR — app lifecycle: start flow, camera passthrough, main loop,
    session restore modal, layout persistence, PWA install, service worker. */
-import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP, setCamTrack} from './state.js?v=28';
+import {S, $, cam, updCam, hasOri, toast, gl, glScene, scene, css, camera, xrBtn, rayDir, UP, setCamTrack} from './state.js?v=29';
 /* lastActive drives Quest-style idle dimming of the HUD chrome */
-import {acts, run, toggleMenu, showRing, hideRing} from './ui.js?v=28';
-import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=28';
-import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=28';
-import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=28';
-import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=28';
-import {drawPano, loadSavedPano} from './pano360.js?v=28';
-import {restorePhoto} from './fx.js?v=28';
-import './voice.js?v=28';
-import {tickPanels} from './panels.js?v=28';
-import {setGlassEnabled} from './glass.js?v=28';
-import {setAmbience3d} from './fx.js?v=28';
-import {dualLens} from './dual.js?v=28';
-import {ambienceRestore} from './ambience.js?v=28';
-import {cloudSave, cloudLoad, cloudAuto, cloudStatus} from './cloud.js?v=28';
-import {tickGlass} from './glass.js?v=28';
+import {acts, run, toggleMenu, showRing, hideRing} from './ui.js?v=29';
+import {NAMED, layout, startDrag, endDrag, dragTo, focusToggle, getFlat, panelVisible, LKEY, flatOn} from './panels.js?v=29';
+import {loadYT, ytPause, ytUnmute, ytControlsInit} from './youtube.js?v=29';
+import {loadHands, track, filterHands, handle, resetHandTrack, handsStatus} from './hands.js?v=29';
+import {drawFx, updGame, animObjects, drawEnv, setWorld, loadWeather, tickClock, strokes, addObject} from './fx.js?v=29';
+import {drawPano, loadSavedPano} from './pano360.js?v=29';
+import {restorePhoto} from './fx.js?v=29';
+import './voice.js?v=29';
+import {tickPanels} from './panels.js?v=29';
+import {setGlassEnabled} from './glass.js?v=29';
+import {setAmbience3d} from './fx.js?v=29';
+import {dualLens} from './dual.js?v=29';
+import {ambienceRestore} from './ambience.js?v=29';
+import {cloudSave, cloudLoad, cloudAuto, cloudStatus} from './cloud.js?v=29';
+import {tickGlass} from './glass.js?v=29';
 import * as THREE from 'three';
-import {objAt} from './raycast.js?v=28';
-import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=28';
+import {objAt} from './raycast.js?v=29';
+import {psSound, openWeb, saveNotes, showNote, spInit, stockSrc, stockRestore} from './screens.js?v=29';
 
 /* window chrome for every panel except the video (which has the transport bar) */
 for (const o of S.panels){
@@ -211,14 +211,14 @@ function loop(now){
     gl.render(glScene, camera); if (!getFlat()) css.render(scene, camera);
     S.frames++;
     if (now - fpsT > 1000){
-      // adaptive quality: sustained slow fps degrades gracefully, one step per 6s, never back up
-      if (S.quality !== 'low'){
+      // adaptive quality: 4s windows, aggressive steps, one-way
+      if (perfStep < 3){
         const f = S.frames;
-        perfWin = perfWin.concat([f]).slice(-6);
-        if (perfWin.length === 6 && perfWin.every(x => x < 24)){
+        perfWin = perfWin.concat([f]).slice(-4);
+        if (perfWin.length === 4 && perfWin.every(x => x < 24)){
           perfStep++;
-          if (perfStep === 1){ setAmbience3d(false); toast('Performance mode: ambience paused'); }
-          else if (perfStep === 2){ setGlassEnabled(false); toast('Performance mode: glass rims paused'); }
+          if (perfStep === 1){ setGlassEnabled(false); toast('Performance mode: glass rims off'); }
+          else if (perfStep === 2){ setAmbience3d(false); S.grade = false; document.body.classList.add('perf-low'); toast('Performance mode: blur off'); }
           else if (perfStep === 3){ S.quality = 'low'; gl.setPixelRatio(1); toast('Performance mode: resolution lowered'); }
           perfWin = [];
         }
@@ -242,7 +242,16 @@ if (new URLSearchParams(location.search).has('debug')){
   window.__MVR = {S, scene, camera, NAMED, layout, acts, gl, css, showRing, startDrag, dragTo, endDrag};
 }
 
-function startLoop(){ if (loopOn) return; loopOn = true; prev = performance.now(); fpsT = prev; S.frames = 0; gl.setAnimationLoop(loop); }
+function startLoop(){
+  if (loopOn) return; loopOn = true; prev = performance.now(); fpsT = prev; S.frames = 0; gl.setAnimationLoop(loop);
+}
+/* weak phone? skip the pretty stuff from the very first frame */
+try{
+  if ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4){
+    perfStep = 2; S.quality = 'normal';
+    setTimeout(() => { setGlassEnabled(false); setAmbience3d(false); S.grade = false; document.body.classList.add('perf-low'); }, 1500);
+  }
+}catch{}
 function stopLoop(){ loopOn = false; gl.setAnimationLoop(null); resetHandTrack(); }
 
 /* ---------- start ---------- */
@@ -374,4 +383,4 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-act]
 if (new URLSearchParams(location.search).get('debug') === '1') $('#diagBtn').hidden = false;
 window.__MVR_BOOTED = true;   // all listeners attached; the inline boot guard stands down
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol))
-  navigator.serviceWorker.register('./sw.js?v=28', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.register('./sw.js?v=29', {updateViaCache: 'none'}).catch(() => {});

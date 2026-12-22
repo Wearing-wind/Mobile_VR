@@ -1,12 +1,12 @@
 /* Mobile VR — world/3D layer: space environment, 3D objects, air drawing,
    pop game, weather, clock, snapshot. */
 import * as THREE from 'three';
-import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, fwd, place, dst, focal, toast} from './state.js?v=28';
-import {acts, toggleMenu, hideRing, blip} from './ui.js?v=28';
-import {saveKV, getKV} from './pano360.js?v=28';
-import {onPanel} from './raycast.js?v=28';
-import {q, NAMED, makePanel, getFlat, front, hidePanel, showPanel, panelVisible, layout} from './panels.js?v=28';
-import {tickGlass} from './glass.js?v=28';
+import {S, $, ico, UP, glScene, gl, camera, cam, env, ex, fxg, scrOf, rayDir, fwd, place, dst, focal, toast} from './state.js?v=29';
+import {acts, toggleMenu, hideRing, blip} from './ui.js?v=29';
+import {saveKV, getKV} from './pano360.js?v=29';
+import {onPanel} from './raycast.js?v=29';
+import {q, NAMED, makePanel, getFlat, front, hidePanel, showPanel, panelVisible, layout} from './panels.js?v=29';
+import {tickGlass} from './glass.js?v=29';
 
 
 /* ---------- fireflies: living ambience, tinted by time of day ---------- */
@@ -141,7 +141,7 @@ export function penPoint(x, y, size){
 function strokeWorld(s, v){ return s.panel ? s.panel.localToWorld(v.clone()) : v; }
 export function drawFx(dt){
   fxg.clearRect(0, 0, S.W, S.H);
-  if (S.world === 'room' && !getFlat?.()){
+  if (S.world === 'room' && S.grade !== false && !getFlat?.()){
     // cinematic passthrough grade: key light tinted by time of day + vignette, breathing slowly
     const t = performance.now() / 1000, breathe = .5 + .5 * Math.sin(t * .13);
     const hr = new Date().getHours();

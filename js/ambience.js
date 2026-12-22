@@ -1,7 +1,7 @@
 /* Mobile VR — ambience: a barely-there spatial room tone (filtered noise with a
    slow breathing filter) that makes the space feel inhabited. Toggle + persist. */
-import {S, toast} from './state.js?v=28';
-import {acts, blip} from './ui.js?v=28';
+import {S, toast} from './state.js?v=29';
+import {acts, blip} from './ui.js?v=29';
 
 let ctx = null, gain = null, filter = null, lfo = null, on = false;
 const KEY = 'skv-ambience';
